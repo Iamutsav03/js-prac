@@ -1,4 +1,4 @@
-const { Sequelize } = require('sequelize')
+const { DataTypes } = require('sequelize')
 const db = require('../config/db');
 
 const Bus = db.define(

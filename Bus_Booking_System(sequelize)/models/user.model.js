@@ -23,7 +23,7 @@ const User = db.define(
             }
         },
         phone: {
-            type: DataTypes.INTEGER(15),
+            type: DataTypes.STRING(20),
             unique: true,
             allowNull: false,
             validate: {
