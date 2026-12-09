@@ -72,6 +72,16 @@ const postbus = async (req, res) => {
                 message: "Please enter all the fields"
             });
         }
+
+        const existingBus = await Bus.findOne({
+            where: { busNumber }
+        });
+
+        if (existingBus) {
+            return res.status(409).json({
+                message: "Bus number already exists"
+            });
+        }
         
         const newBusinfo = await Bus.create({
             busName, busNumber, source, destination, totalSeats, availableSeats, price

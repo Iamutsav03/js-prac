@@ -1,4 +1,5 @@
 const User = require('../models/user.model');
+const { Op } = require('sequelize');
 
 const getuser = async (req, res) => {
     try {
@@ -56,6 +57,20 @@ const postuser = async (req, res) => {
         if (!name || !email || !phone) {
             return res.status(400).json({
                 Message: "ALL fields Must be Entered"
+            });
+        }
+        const existingUser = await User.findOne({
+            where: { 
+                [Op.or]:[
+                    {phone},
+                    {email}
+                ]
+             }
+        });
+
+        if (existingUser) {
+            return res.status(409).json({
+                message: "User Already  exists"
             });
         }
         const newUser = await User.create({
