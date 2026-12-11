@@ -2,6 +2,7 @@ const User = require('../models/user.model');
 const { Op } = require('sequelize');
 const bcrypt = require('bcrypt');
 const jwt = require('jsonwebtoken');
+const sendResponse = require('../utils/response');
 
 const loginUser = async (req, res) => {
     try {

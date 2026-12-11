@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Staff Portal — CareDesk</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <nav class="navbar">
+    <a href="index.html" class="logo">CareDesk</a>
+    <ul class="nav-links">
+      <li><a href="index.html">Sign In</a></li>
+      <li><a href="register.html">Create Account</a></li>
+      <li><a href="appointments.html">Appointments</a></li>
+      <li><a href="admin.html" class="active">Staff Portal</a></li>
+    </ul>
+  </nav>
+
+  <main class="container">
+
+    <div id="messageBox" class="hidden"></div>
+
+    <!-- Staff / Admin Sign In -->
+    <section id="adminLoginCard" class="small-container" style="margin-top: 24px;">
+      <div class="card">
+        <p class="eyebrow">Staff Portal</p>
+        <h1>Administrator sign in</h1>
+        <p class="subtitle">Manage incoming appointment requests and patient records.</p>
+
+        <form id="adminLoginForm">
+          <div class="form-group">
+            <label for="adminEmail">Staff email</label>
+            <input
+              type="email"
+              id="adminEmail"
+              name="email"
+              placeholder="admin@example.com"
+              required
+            >
+          </div>
+
+          <div class="form-group">
+            <label for="adminPassword">Password</label>
+            <input
+              type="password"
+              id="adminPassword"
+              name="password"
+              placeholder="Enter staff password"
+              required
+            >
+          </div>
+
+          <button type="submit" class="btn btn-full">Sign in to desk</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- Admin Dashboard -->
+    <div id="adminDashboard" class="hidden">
+      <div class="page-top">
+        <div>
+          <p class="eyebrow">Staff Portal</p>
+          <h1>Clinic Overview</h1>
+        </div>
+        <button type="button" id="adminLogoutBtn" class="btn btn-small btn-secondary">Sign out</button>
+      </div>
+
+      <section class="card">
+        <h2>Appointment requests</h2>
+        <p class="subtitle">Approve, reject, or remove patient bookings.</p>
+
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Patient ID</th>
+                <th>Doctor</th>
+                <th>Date</th>
+                <th>Time</th>
+                <th>Reason</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="adminAppointmentsBody">
+              <tr>
+                <td colspan="8">Loading appointments...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Registered patients</h2>
+        <p class="subtitle">Directory of active user accounts.</p>
+
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Phone</th>
+              </tr>
+            </thead>
+            <tbody id="adminUsersBody">
+              <tr>
+                <td colspan="4">Loading users...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+  </main>
+
+  <footer class="footer">
+    <p>CareDesk Appointment Scheduling</p>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+  <script src="config.js"></script>
+  <script src="admin.js"></script>
+</body>
+</html>

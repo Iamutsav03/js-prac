@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Appointments — CareDesk</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <nav class="navbar">
+    <a href="index.html" class="logo">CareDesk</a>
+    <ul class="nav-links">
+      <li><a href="index.html">Sign In</a></li>
+      <li><a href="register.html">Create Account</a></li>
+      <li><a href="appointments.html" class="active">Appointments</a></li>
+      <li><a href="admin.html">Staff Portal</a></li>
+    </ul>
+  </nav>
+
+  <main class="container">
+
+    <div class="page-top">
+      <div>
+        <p class="eyebrow">Patient Schedule</p>
+        <h1>Your Appointments</h1>
+      </div>
+      <div class="user-bar">
+        <span id="userGreeting" class="user-pill">Guest view</span>
+        <button type="button" id="logoutBtn" class="btn btn-small btn-secondary">Sign out</button>
+      </div>
+    </div>
+
+    <div id="messageBox" class="hidden"></div>
+
+    <div class="split-layout">
+      <!-- Left column: Book or Edit form -->
+      <section class="card split-sidebar">
+        <h2 id="formTitle">Book a visit</h2>
+        <p class="subtitle">Pick your preferred doctor, date, and time.</p>
+
+        <form id="bookForm">
+          <div class="form-group">
+            <label for="doctorName">Doctor name</label>
+            <input
+              type="text"
+              id="doctorName"
+              name="doctorName"
+              placeholder="Dr. Rahul Sharma"
+              maxlength="50"
+              required
+            >
+          </div>
+
+          <div class="form-group">
+            <label for="appointmentDate">Date</label>
+            <input
+              type="date"
+              id="appointmentDate"
+              name="appointmentDate"
+              required
+            >
+          </div>
+
+          <div class="form-group">
+            <label for="appointmentTime">Time</label>
+            <input
+              type="time"
+              id="appointmentTime"
+              name="appointmentTime"
+              required
+            >
+          </div>
+
+          <div class="form-group">
+            <label for="reason">Reason for visit</label>
+            <textarea
+              id="reason"
+              name="reason"
+              rows="3"
+              maxlength="255"
+              placeholder="Briefly share what brings you in"
+              required
+            ></textarea>
+          </div>
+
+          <div class="actions">
+            <button type="submit" id="submitBtn" class="btn btn-full">Request appointment</button>
+            <button type="button" id="cancelEditBtn" class="btn btn-secondary btn-full hidden">Cancel edit</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Right column: Appointments list -->
+      <section class="card split-main">
+        <h2>Upcoming &amp; past visits</h2>
+        <p class="subtitle">Pending requests can be edited or cancelled anytime.</p>
+
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Doctor</th>
+                <th>Date</th>
+                <th>Time</th>
+                <th>Reason</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="appointmentsBody">
+              <tr>
+                <td colspan="7">Loading appointments...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+  </main>
+
+  <footer class="footer">
+    <p>CareDesk Appointment Scheduling</p>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+  <script src="config.js"></script>
+  <script src="appointments.js"></script>
+</body>
+</html>

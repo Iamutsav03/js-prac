@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Create Account — CareDesk</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <nav class="navbar">
+    <a href="index.html" class="logo">CareDesk</a>
+    <ul class="nav-links">
+      <li><a href="index.html">Sign In</a></li>
+      <li><a href="register.html" class="active">Create Account</a></li>
+      <li><a href="appointments.html">Appointments</a></li>
+      <li><a href="admin.html">Staff Portal</a></li>
+    </ul>
+  </nav>
+
+  <main class="small-container">
+    <section class="card">
+      <p class="eyebrow">New Patient</p>
+      <h1>Create your account</h1>
+      <p class="subtitle">Register once to request and manage clinic visits.</p>
+
+      <div id="messageBox" class="hidden"></div>
+
+      <form id="registerForm">
+        <div class="form-group">
+          <label for="name">Full name</label>
+          <input
+            type="text"
+            id="name"
+            name="name"
+            placeholder="Aarav Patel"
+            maxlength="30"
+            required
+          >
+        </div>
+
+        <div class="form-group">
+          <label for="email">Email address</label>
+          <input
+            type="email"
+            id="email"
+            name="email"
+            placeholder="you@example.com"
+            maxlength="50"
+            required
+          >
+        </div>
+
+        <div class="form-group">
+          <label for="phone">Phone number</label>
+          <input
+            type="tel"
+            id="phone"
+            name="phone"
+            placeholder="9876543210"
+            maxlength="20"
+            required
+          >
+        </div>
+
+        <div class="form-group">
+          <label for="password">Password</label>
+          <input
+            type="password"
+            id="password"
+            name="password"
+            placeholder="Choose a password"
+            required
+          >
+        </div>
+
+        <button type="submit" class="btn btn-full">Create account</button>
+      </form>
+
+      <p class="form-footer">
+        Already registered? <a href="index.html">Sign in instead</a>
+      </p>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>CareDesk Appointment Scheduling</p>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+  <script src="config.js"></script>
+  <script src="register.js"></script>
+</body>
+</html>
