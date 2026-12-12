@@ -30,7 +30,7 @@ const User = db.define(
         }
     },
     password: {
-        type: DataTypes.STRING(40),
+        type: DataTypes.STRING(300),
         allowNull: false,
         validate: {
             notEmpty: true

@@ -40,6 +40,12 @@ async function loadAppointments() {
     const appointments = response.data.appointments || [];
     renderAppointments(appointments);
   } catch (error) {
+    if (error.response && error.response.status === 401) {
+      localStorage.removeItem('userToken');
+      localStorage.removeItem('userData');
+      window.location.replace('index.html');
+      return;
+    }
     showMessage(messageBox, getErrorMessage(error), true);
   }
 }

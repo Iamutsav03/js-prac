@@ -87,17 +87,30 @@ const registerUser = async (req, res) => {
             email,
             phone,
             password: hashPas
-        })
+        });
+
+        const token = jwt.sign(
+            { id: newUser.id },
+            process.env.JWT_SECRET,
+            { expiresIn: '1d' }
+        );
 
         return res.status(201).json({
             Mesasage: "User created Successfuly",
+            token,
+            user: {
+                id: newUser.id,
+                name: newUser.name,
+                email: newUser.email,
+                phone: newUser.phone
+            },
             UserData: {
                 Id: newUser.id,
                 Name: newUser.name,
                 Email: newUser.email,
                 Phone: newUser.phone
             }
-        })
+        });
     } catch (error) {
         return res.status(500).json({
             Message: "Something went wrong",

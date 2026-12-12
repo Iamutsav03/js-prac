@@ -1,10 +1,10 @@
-require('dotenv').config();
-
+const cors = require('cors');
 const path = require('path');
+require('dotenv').config({ path: path.join(__dirname, '.env') });
+
 const express = require('express');
 const db = require('./config/db');
 
-// Ensure all models are registered before syncing
 require('./models/user.model');
 require('./models/admin.model');
 require('./models/appointment.model');
@@ -16,26 +16,13 @@ const adminRoutes = require('./routes/admin.route');
 const app = express();
 const PORT = process.env.PORT || 3000;
 
-// Allow frontend requests from other local ports (e.g. Live Server)
-app.use((req, res, next) => {
-    res.header('Access-Control-Allow-Origin', '*');
-    res.header('Access-Control-Allow-Methods', 'GET, POST, PUT, PATCH, DELETE, OPTIONS');
-    res.header('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+app.use(cors());
 
-    if (req.method === 'OPTIONS') {
-        return res.sendStatus(204);
-    }
-    next();
-});
-
-// Built-in body parsing middleware
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-// Serve the frontend folder
-app.use(express.static(path.join(__dirname, 'frontend')));
+app.use(express.static(path.join(__dirname, '..', 'frontend')));
 
-// Health check route
 app.get('/api/health', (req, res) => {
     res.status(200).json({
         success: true,
@@ -43,12 +30,10 @@ app.get('/api/health', (req, res) => {
     });
 });
 
-// API routes
 app.use('/api/users', userRoutes);
 app.use('/api/appointments', appointmentRoutes);
 app.use('/api/admin', adminRoutes);
 
-// 404 handler for unknown routes
 app.use((req, res) => {
     res.status(404).json({
         success: false,
@@ -56,7 +41,6 @@ app.use((req, res) => {
     });
 });
 
-// Global error handler
 app.use((err, req, res, next) => {
     console.error(err);
     res.status(err.status || 500).json({

@@ -68,7 +68,7 @@ body {
 .container {
   width: 100%;
   max-width: 1120px;
-  margin: 36px auto;
+  margin: 12px auto;
   padding: 0 24px;
   flex: 1;
 }
@@ -76,7 +76,7 @@ body {
 .small-container {
   width: 100%;
   max-width: 440px;
-  margin: 56px auto;
+  margin: 12px auto;
   padding: 0 20px;
   flex: 1;
 }

@@ -4,6 +4,11 @@ const messageBox = document.getElementById('messageBox');
 loginForm.addEventListener('submit', async function (event) {
   event.preventDefault();
 
+  if (localStorage.getItem('adminToken')) {
+    showMessage(messageBox, 'Please sign out of Staff Portal before signing in as a user.', true);
+    return;
+  }
+
   const email = document.getElementById('email').value.trim();
   const password = document.getElementById('password').value;
 
@@ -21,7 +26,7 @@ loginForm.addEventListener('submit', async function (event) {
 
     setTimeout(function () {
       window.location.href = 'appointments.html';
-    }, 800);
+    }, 600);
   } catch (error) {
     showMessage(messageBox, getErrorMessage(error), true);
   }

@@ -34,6 +34,11 @@ function updateAdminView() {
 adminLoginForm.addEventListener('submit', async function (event) {
   event.preventDefault();
 
+  if (localStorage.getItem('userToken')) {
+    showMessage(messageBox, 'Please sign out of your user account before signing in as admin.', true);
+    return;
+  }
+
   const email = document.getElementById('adminEmail').value.trim();
   const password = document.getElementById('adminPassword').value;
 
@@ -45,6 +50,7 @@ adminLoginForm.addEventListener('submit', async function (event) {
 
     localStorage.setItem('adminToken', response.data.token);
     showMessage(messageBox, response.data.message || 'Admin login successful!');
+    updateNavbar();
     updateAdminView();
   } catch (error) {
     showMessage(messageBox, getErrorMessage(error), true);
@@ -62,6 +68,11 @@ async function loadAdminData() {
     renderAdminAppointments(appointmentsRes.data.appointments || []);
     renderAdminUsers(usersRes.data.users || []);
   } catch (error) {
+    if (error.response && (error.response.status === 401 || error.response.status === 403)) {
+      localStorage.removeItem('adminToken');
+      updateNavbar();
+      updateAdminView();
+    }
     showMessage(messageBox, getErrorMessage(error), true);
   }
 }
@@ -190,6 +201,7 @@ async function deleteAppointment(id) {
 adminLogoutBtn.addEventListener('click', function () {
   localStorage.removeItem('adminToken');
   showMessage(messageBox, 'Admin logged out.');
+  updateNavbar();
   updateAdminView();
 });
 
