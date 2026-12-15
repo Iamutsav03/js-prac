@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CyberPosts — Security News & Articles</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header class="navbar">
+        <div class="nav-brand">CyberPosts</div>
+        <nav class="nav-links">
+            <button class="nav-btn active" data-section="news">News</button>
+            <button class="nav-btn" data-section="breaches">Breaches</button>
+            <button class="nav-btn" data-section="articles">Articles</button>
+            <button class="nav-btn hidden" id="nav-profile-btn" data-section="profile">Profile</button>
+        </nav>
+        <div class="nav-auth">
+            <span id="user-greeting" class="user-greeting hidden"></span>
+            <button id="open-auth-btn" class="btn btn-primary">Login / Register</button>
+            <button id="logout-btn" class="btn btn-secondary hidden">Logout</button>
+        </div>
+    </header>
+
+    <main class="container">
+        <div id="status-banner" class="status-banner hidden"></div>
+
+        <!-- NEWS SECTION -->
+        <section id="section-news" class="page-section">
+            <div class="section-header">
+                <h1>Latest Security News</h1>
+                <button id="refresh-news-btn" class="btn btn-secondary">Refresh</button>
+            </div>
+
+            <div class="filter-bar" id="news-filters">
+                <button class="filter-btn active" data-cat="">All</button>
+                <button class="filter-btn" data-cat="breaking">Breaking</button>
+                <button class="filter-btn" data-cat="breaches">Breaches</button>
+                <button class="filter-btn" data-cat="vulns">Vulns</button>
+                <button class="filter-btn" data-cat="outages">Outages</button>
+                <button class="filter-btn" data-cat="gov">Gov</button>
+                <button class="filter-btn" data-cat="intel">Intel</button>
+            </div>
+
+            <div id="news-list" class="card-grid"></div>
+        </section>
+
+        <!-- BREACHES SECTION -->
+        <section id="section-breaches" class="page-section hidden">
+            <div class="section-header">
+                <h1>Latest Breaches</h1>
+                <button id="refresh-breaches-btn" class="btn btn-secondary">Refresh</button>
+            </div>
+            <div id="breaches-container" class="breach-box"></div>
+        </section>
+
+        <!-- ARTICLES SECTION -->
+        <section id="section-articles" class="page-section hidden">
+            <div class="section-header">
+                <h1>Community Articles</h1>
+                <button id="toggle-article-form-btn" class="btn btn-primary hidden">+ Write Article</button>
+            </div>
+
+            <form id="article-form" class="panel hidden">
+                <h2 id="article-form-title">Create New Article</h2>
+                <input type="hidden" id="article-edit-id">
+                <div class="form-group">
+                    <label for="article-title">Title (max 50 characters)</label>
+                    <input type="text" id="article-title" maxlength="50" required placeholder="Enter article title">
+                </div>
+                <div class="form-group">
+                    <label for="article-image">Image URL (optional)</label>
+                    <input type="url" id="article-image" placeholder="https://example.com/image.png">
+                </div>
+                <div class="form-group">
+                    <label for="article-content">Content</label>
+                    <textarea id="article-content" rows="5" required placeholder="Write your article..."></textarea>
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary" id="article-submit-btn">Publish</button>
+                    <button type="button" class="btn btn-secondary" id="cancel-article-btn">Cancel</button>
+                </div>
+            </form>
+
+            <div id="articles-list" class="card-grid"></div>
+        </section>
+
+        <!-- PROFILE SECTION -->
+        <section id="section-profile" class="page-section hidden">
+            <div class="section-header">
+                <h1>My Profile</h1>
+            </div>
+            <div id="profile-info" class="panel"></div>
+
+            <h2 class="sub-heading">My Articles</h2>
+            <div id="my-articles-list" class="card-grid"></div>
+
+            <h2 class="sub-heading">My Comments</h2>
+            <div id="my-comments-list" class="stack-list"></div>
+        </section>
+    </main>
+
+    <!-- AUTH MODAL -->
+    <div id="auth-modal" class="modal hidden">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h2 id="auth-modal-title">Login</h2>
+                <button class="close-btn" id="close-auth-btn">&times;</button>
+            </div>
+            <form id="auth-form">
+                <div class="form-group hidden" id="name-group">
+                    <label for="auth-name">Name</label>
+                    <input type="text" id="auth-name" maxlength="30" placeholder="Your name">
+                </div>
+                <div class="form-group">
+                    <label for="auth-email">Email</label>
+                    <input type="email" id="auth-email" required placeholder="you@example.com">
+                </div>
+                <div class="form-group">
+                    <label for="auth-password">Password</label>
+                    <input type="password" id="auth-password" required placeholder="Password">
+                </div>
+                <button type="submit" class="btn btn-primary full-width" id="auth-submit-btn">Login</button>
+            </form>
+            <p class="modal-switch">
+                <span id="auth-switch-text">Don't have an account?</span>
+                <button type="button" id="toggle-auth-mode" class="link-btn">Register</button>
+            </p>
+        </div>
+    </div>
+
+    <!-- COMMENTS MODAL -->
+    <div id="comments-modal" class="modal hidden">
+        <div class="modal-card modal-wide">
+            <div class="modal-header">
+                <h2 id="comments-modal-title">Comments</h2>
+                <button class="close-btn" id="close-comments-btn">&times;</button>
+            </div>
+            <div id="comments-list" class="stack-list"></div>
+            <form id="comment-form" class="comment-form hidden">
+                <div class="form-group">
+                    <label for="comment-input">Add a comment</label>
+                    <textarea id="comment-input" rows="3" required placeholder="Write your comment..."></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary">Post Comment</button>
+            </form>
+            <p id="comment-login-hint" class="muted-text hidden">Log in to post a comment.</p>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
