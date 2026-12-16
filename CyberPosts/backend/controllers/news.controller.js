@@ -1,4 +1,5 @@
 
+const axios = require('axios');
 const sendResponse = require('../utils/sendResponse');
 
 const NEWS_CATEGORIES = ['breaking', 'breaches', 'vulns', 'outages', 'gov', 'intel'];
@@ -10,13 +11,8 @@ const fetchOrbit = async (endpoint) => {
         throw new Error('ORBIT API URL is missing');
     }
 
-    const response = await fetch(baseURL + endpoint);
-
-    if (!response.ok) {
-        throw new Error('Failed to fetch data from ORBIT');
-    }
-
-    return await response.json();
+    const response = await axios.get(baseURL + endpoint);
+    return response.data;
 };
 
 const getAllNews = async (req, res) => {

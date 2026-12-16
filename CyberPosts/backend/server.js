@@ -13,12 +13,10 @@ const articleRoutes = require('./routes/article.route');
 const newsRoutes = require('./routes/news.route');
 const commentRoutes = require('./routes/comment.route');
 
-//niche ke do lines smj
 app.use(cors());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-// main routes
 app.use('/auth', authRoutes);
 app.use('/users', userRoutes);
 app.use('/articles', articleRoutes);
@@ -43,7 +41,6 @@ const startserver = async () => {
     }
 }
 
-//niche ke ek line smj
 if (require.main === module) {
     startserver();
 }
