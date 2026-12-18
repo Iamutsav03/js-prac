@@ -1,0 +1,32 @@
+requiree("dotenv").config();
+const express = require("express");
+const app = express();
+const cors = require("cors");
+const db = require("./config/db");
+
+const userRoutes = require("./routers/users.route");
+
+app.use(cors());
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
+
+app.use('/users' , userRoutes);
+
+const startServer = async () => {
+    try {
+        await db.authenticate();
+        console.log("Database connection has been established successfully.");
+        await db.sync();
+        console.log("Database synchronized successfully.");
+
+        const PORT = process.env.PORT || 3000;
+        app.listen(PORT, () => {
+            console.log(`Server is running on port ${PORT}`);
+        });
+    } catch (error) {
+        console.error("Error starting the server:", error);
+    }
+};
+if (require.main === module) {
+    startServer();
+}

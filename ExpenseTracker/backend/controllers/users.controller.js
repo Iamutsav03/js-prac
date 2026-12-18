@@ -1,0 +1,89 @@
+const { Op } = require('sequelize');
+const User = require('../models/user.model');
+const sendResponse = require('../utils/sendResponse');
+const errorHandler = require('../utils/errorHandler');
+const bcrypt = require('bcrypt');
+const jwt = require('jsonwebtoken');
+
+const registerUser = async (req, res) => {
+    try {
+        const { name, email, phone, password } = req.body;
+
+        if (!name || !email || !phone || !password) {
+            return sendResponse(res, 400, "All fields are required");
+        }
+
+        const checkUser = await User.findOne({
+            where: {
+                [Op.or]: [
+                    { email: email },
+                    { phone: phone }
+                ]
+            }
+        });
+        if (checkUser) {
+            return sendResponse(res, 400, "User already exists");
+        }
+
+        const hashedPassword = await bcrypt.hash(password, 10);
+
+        const newUser = await User.create({
+            name,
+            email,
+            phone,
+            password: hashedPassword
+        });
+        const token = jwt.sign(
+            { id: newUser.id },
+            process.env.JWT_SECRET,
+            { expiresIn: '1h' }
+        )
+        return sendResponse(res, 201, "User registered successfully", [token, {
+            name: newUser.name,
+            email: newUser.email,
+            phone: newUser.phone
+        }]);
+
+    }
+    catch (error) {
+        errorHandler(error, res, "Error registering user");
+    }
+};
+
+const loginUser = async (req, res) => {
+    try {
+        const { email, phone, password } = req.body;
+        if (!email && !phone || !password) {
+            return sendResponse(res, 400, "Email or phone and password are required");
+        }
+        const checkUser = await User.findOne({
+            where: {
+                [Op.or]: [{
+                    email: email,
+                    phone: phone
+                }]
+            },
+            exclude: [password]
+        });
+        if (!checkUser) {
+            return sendResponse(res, 400, "Invalid email or phone");
+        }
+        const isMatch = await bcrypt.compare(password, checkUser.password);
+        if (!isMatch) {
+            return sendResponse(res, 400, "Invalid password");
+        }
+        const token = jwt.sign(
+            { id: checkUser.id },
+            process.env.JWT_SECRET,
+            { expiresIn: '1h' }
+        );
+        return sendResponse(res, 200, "User logged in successfully", [token, checkUser]);
+    } catch (error) {
+        errorHandler(error, res, "Error logging in user");
+    }
+};
+
+module.exports = {
+    registerUser,
+    loginUser
+};
