@@ -7,7 +7,6 @@ const addExpenseForm = document.querySelector('#addExpenseForm');
 const cancelExpenseBtn = document.querySelector('#cancelExpenseBtn');
 const expensesList = document.querySelector('#expensesList');
 const searchInput = document.querySelector('#searchInput');
-const logoutBtn = document.querySelector('#logoutBtn');
 
 const expenseAmountInput = document.querySelector('#expenseAmount');
 const expenseDateInput = document.querySelector('#expenseDate');
@@ -257,9 +256,10 @@ window.addEventListener('auth:login', () => {
     }
 });
 
-logoutBtn?.addEventListener('click', () => {
+window.addEventListener('auth:logout', () => {
+    allExpenses = [];
     addExpenseForm.hidden = true;
     if (!expensesView.hidden) {
-        fetchExpenses();
+        renderEmptyState('Please log in to view and add your expenses.');
     }
 });

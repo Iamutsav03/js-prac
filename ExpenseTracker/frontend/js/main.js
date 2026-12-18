@@ -61,6 +61,7 @@ logoutBtn?.addEventListener('click', () => {
     localStorage.removeItem('token');
     localStorage.removeItem('user');
     updateAuthUI();
+    window.dispatchEvent(new Event('auth:logout'));
 });
 
 window.addEventListener('auth:login', updateAuthUI);

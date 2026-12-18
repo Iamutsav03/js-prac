@@ -9,6 +9,17 @@ const loginPhoneInput = document.querySelector('#loginPhone');
 
 let loginMethod = 'email';
 
+function saveAuthSession(responseData) {
+    const [token, user] = responseData?.Data || [];
+    if (token) {
+        localStorage.setItem('token', token);
+    }
+    if (user) {
+        localStorage.setItem('user', JSON.stringify(user));
+    }
+    window.dispatchEvent(new Event('auth:login'));
+}
+
 methodTabs.forEach((tab) => {
     tab.addEventListener('click', () => {
         loginMethod = tab.dataset.method === 'phone' ? 'phone' : 'email';
@@ -49,15 +60,7 @@ loginForm?.addEventListener('submit', async (e) => {
     try {
         const response = await axios.post(`${API_BASE_URL}/users/login`, payload);
 
-        const [token, user] = response.data?.Data || [];
-        if (token) {
-            localStorage.setItem('token', token);
-        }
-        if (user) {
-            localStorage.setItem('user', JSON.stringify(user));
-        }
-
-        window.dispatchEvent(new Event('auth:login'));
+        saveAuthSession(response.data);
         alert(response.data?.Message || 'User logged in successfully');
         loginForm.reset();
     } catch (error) {
@@ -101,6 +104,7 @@ registerForm?.addEventListener('submit', async (e) =>{
             password
         });
 
+        saveAuthSession(response.data);
         alert(response.data?.Message || 'User registered successfully');
         registerForm.reset();
     } catch (error) {
