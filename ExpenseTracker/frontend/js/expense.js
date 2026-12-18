@@ -1,0 +1,265 @@
+const API_BASE_URL = 'http://localhost:3000';
+
+const navExpensesBtn = document.querySelector('#navExpensesBtn');
+const expensesView = document.querySelector('#expensesView');
+const openAddExpenseBtn = document.querySelector('#openAddExpenseBtn');
+const addExpenseForm = document.querySelector('#addExpenseForm');
+const cancelExpenseBtn = document.querySelector('#cancelExpenseBtn');
+const expensesList = document.querySelector('#expensesList');
+const searchInput = document.querySelector('#searchInput');
+const logoutBtn = document.querySelector('#logoutBtn');
+
+const expenseAmountInput = document.querySelector('#expenseAmount');
+const expenseDateInput = document.querySelector('#expenseDate');
+const expenseTypeSelect = document.querySelector('#expenseType');
+const customExpenseTypeGroup = document.querySelector('#customExpenseTypeGroup');
+const customExpenseTypeInput = document.querySelector('#customExpenseType');
+const paymentMethodSelect = document.querySelector('#paymentMethod');
+const customPaymentMethodGroup = document.querySelector('#customPaymentMethodGroup');
+const customPaymentMethodInput = document.querySelector('#customPaymentMethod');
+const expenseMessageInput = document.querySelector('#expenseMessage');
+
+let allExpenses = [];
+
+function setDefaultDate() {
+    if (expenseDateInput && !expenseDateInput.value) {
+        expenseDateInput.value = new Date().toISOString().split('T')[0];
+    }
+}
+
+function toggleOtherField(selectEl, groupEl, inputEl) {
+    const isOther = selectEl.value === 'Other';
+    groupEl.hidden = !isOther;
+    inputEl.required = isOther;
+    if (!isOther) {
+        inputEl.value = '';
+    }
+}
+
+function formatDate(value) {
+    if (!value) return '';
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return '';
+    return date.toLocaleDateString('en-US', {
+        year: 'numeric',
+        month: 'short',
+        day: 'numeric'
+    });
+}
+
+function renderEmptyState(message) {
+    expensesList.replaceChildren();
+    const empty = document.createElement('div');
+    empty.className = 'expenses-empty';
+    empty.textContent = message;
+    expensesList.appendChild(empty);
+}
+
+function renderExpenses(items) {
+    const query = searchInput?.value.trim().toLowerCase() || '';
+    const filtered = query
+        ? items.filter((item) => {
+            const text = `${item.expenseType} ${item.paymentMethod} ${item.message || ''} ${item.expense}`.toLowerCase();
+            return text.includes(query);
+        })
+        : items;
+
+    if (!filtered.length) {
+        renderEmptyState(query ? 'No matching expenses found.' : 'No expenses added yet. Click "+ Add Expense" to create one.');
+        return;
+    }
+
+    expensesList.replaceChildren();
+
+    filtered.forEach((item) => {
+        const card = document.createElement('article');
+        card.className = 'expense-item';
+
+        const main = document.createElement('div');
+        main.className = 'expense-item-main';
+
+        const topRow = document.createElement('div');
+        topRow.className = 'expense-item-top';
+
+        const categoryBadge = document.createElement('span');
+        categoryBadge.className = 'expense-tag';
+        categoryBadge.textContent = item.expenseType || 'Other';
+
+        const methodBadge = document.createElement('span');
+        methodBadge.className = 'expense-tag expense-tag-muted';
+        methodBadge.textContent = item.paymentMethod || 'Cash';
+
+        const dateEl = document.createElement('span');
+        dateEl.className = 'expense-date';
+        dateEl.textContent = formatDate(item.expenseDate);
+
+        topRow.append(categoryBadge, methodBadge, dateEl);
+
+        const noteEl = document.createElement('p');
+        noteEl.className = 'expense-note';
+        noteEl.textContent = item.message || 'No note added';
+
+        main.append(topRow, noteEl);
+
+        const side = document.createElement('div');
+        side.className = 'expense-item-side';
+
+        const amountEl = document.createElement('strong');
+        amountEl.className = 'expense-amount';
+        amountEl.textContent = `$${Number(item.expense).toFixed(2)}`;
+
+        const deleteBtn = document.createElement('button');
+        deleteBtn.type = 'button';
+        deleteBtn.className = 'button button-quiet expense-delete';
+        deleteBtn.textContent = 'Delete';
+        deleteBtn.addEventListener('click', () => handleDeleteExpense(item.id));
+
+        side.append(amountEl, deleteBtn);
+        card.append(main, side);
+        expensesList.appendChild(card);
+    });
+}
+
+async function fetchExpenses() {
+    const token = localStorage.getItem('token');
+    if (!token) {
+        allExpenses = [];
+        renderEmptyState('Please log in to view and add your expenses.');
+        return;
+    }
+
+    try {
+        const response = await axios.get(`${API_BASE_URL}/expense`, {
+            headers: { Authorization: `Bearer ${token}` }
+        });
+        allExpenses = Array.isArray(response.data?.Data) ? response.data.Data : [];
+        renderExpenses(allExpenses);
+    } catch (error) {
+        const msg = error.response?.data?.Message || 'Could not load expenses.';
+        renderEmptyState(msg);
+    }
+}
+
+async function handleDeleteExpense(id) {
+    const token = localStorage.getItem('token');
+    if (!token) return;
+
+    try {
+        await axios.delete(`${API_BASE_URL}/expense/${id}`, {
+            headers: { Authorization: `Bearer ${token}` }
+        });
+        allExpenses = allExpenses.filter((item) => item.id !== id);
+        renderExpenses(allExpenses);
+    } catch (error) {
+        alert(error.response?.data?.Message || 'Error deleting expense');
+    }
+}
+
+navExpensesBtn?.addEventListener('click', () => {
+    navExpensesBtn.classList.add('is-active');
+    expensesView.hidden = false;
+    fetchExpenses();
+});
+
+openAddExpenseBtn?.addEventListener('click', () => {
+    if (!localStorage.getItem('token')) {
+        alert('Please log in first to add an expense.');
+        return;
+    }
+    setDefaultDate();
+    addExpenseForm.hidden = false;
+});
+
+cancelExpenseBtn?.addEventListener('click', () => {
+    addExpenseForm.reset();
+    toggleOtherField(expenseTypeSelect, customExpenseTypeGroup, customExpenseTypeInput);
+    toggleOtherField(paymentMethodSelect, customPaymentMethodGroup, customPaymentMethodInput);
+    addExpenseForm.hidden = true;
+});
+
+expenseTypeSelect?.addEventListener('change', () => {
+    toggleOtherField(expenseTypeSelect, customExpenseTypeGroup, customExpenseTypeInput);
+});
+
+paymentMethodSelect?.addEventListener('change', () => {
+    toggleOtherField(paymentMethodSelect, customPaymentMethodGroup, customPaymentMethodInput);
+});
+
+addExpenseForm?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+
+    const token = localStorage.getItem('token');
+    if (!token) {
+        alert('Please log in first.');
+        return;
+    }
+
+    const amount = Number(expenseAmountInput.value);
+    if (!amount || amount < 1) {
+        alert('Expense amount must be at least 1.');
+        return;
+    }
+
+    const customType = customExpenseTypeInput.value.trim();
+    const customMethod = customPaymentMethodInput.value.trim();
+    const rawNote = expenseMessageInput.value.trim();
+
+    const noteParts = [];
+    if (expenseTypeSelect.value === 'Other' && customType) {
+        noteParts.push(`Category: ${customType}`);
+    }
+    if (paymentMethodSelect.value === 'Other' && customMethod) {
+        noteParts.push(`Payment: ${customMethod}`);
+    }
+    if (rawNote) {
+        noteParts.push(rawNote);
+    }
+
+    const submitBtn = addExpenseForm.querySelector('button[type="submit"]');
+    if (submitBtn) submitBtn.disabled = true;
+
+    try {
+        await axios.post(
+            `${API_BASE_URL}/expense`,
+            {
+                expense: amount,
+                expenseType: expenseTypeSelect.value,
+                paymentMethod: paymentMethodSelect.value,
+                expenseDate: expenseDateInput.value,
+                message: noteParts.join(' | ') || undefined
+            },
+            {
+                headers: { Authorization: `Bearer ${token}` }
+            }
+        );
+
+        addExpenseForm.reset();
+        toggleOtherField(expenseTypeSelect, customExpenseTypeGroup, customExpenseTypeInput);
+        toggleOtherField(paymentMethodSelect, customPaymentMethodGroup, customPaymentMethodInput);
+        addExpenseForm.hidden = true;
+        await fetchExpenses();
+    } catch (error) {
+        alert(error.response?.data?.Message || 'Error adding expense');
+    } finally {
+        if (submitBtn) submitBtn.disabled = false;
+    }
+});
+
+searchInput?.addEventListener('input', () => {
+    if (!expensesView.hidden) {
+        renderExpenses(allExpenses);
+    }
+});
+
+window.addEventListener('auth:login', () => {
+    if (!expensesView.hidden) {
+        fetchExpenses();
+    }
+});
+
+logoutBtn?.addEventListener('click', () => {
+    addExpenseForm.hidden = true;
+    if (!expensesView.hidden) {
+        fetchExpenses();
+    }
+});

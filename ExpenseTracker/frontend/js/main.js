@@ -1,4 +1,5 @@
 import './auth.js';
+import './expense.js';
 
 const authButtons = document.querySelector('#authButtons');
 const openLoginBtn = document.querySelector('#openLoginBtn');

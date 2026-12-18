@@ -1,5 +1,5 @@
 const { Op } = require('sequelize');
-const User = require('../models/user.model');
+const User = require('../models/users.model');
 const sendResponse = require('../utils/sendResponse');
 const errorHandler = require('../utils/errorHandler');
 const bcrypt = require('bcrypt');
@@ -53,18 +53,13 @@ const registerUser = async (req, res) => {
 const loginUser = async (req, res) => {
     try {
         const { email, phone, password } = req.body;
-        if (!email && !phone || !password) {
+        if ((!email && !phone) || !password) {
             return sendResponse(res, 400, "Email or phone and password are required");
         }
-        const checkUser = await User.findOne({
-            where: {
-                [Op.or]: [{
-                    email: email,
-                    phone: phone
-                }]
-            },
-            exclude: [password]
-        });
+
+        const whereCondition = email ? { email } : { phone };
+        const checkUser = await User.findOne({ where: whereCondition });
+
         if (!checkUser) {
             return sendResponse(res, 400, "Invalid email or phone");
         }
@@ -77,7 +72,12 @@ const loginUser = async (req, res) => {
             process.env.JWT_SECRET,
             { expiresIn: '1h' }
         );
-        return sendResponse(res, 200, "User logged in successfully", [token, checkUser]);
+        return sendResponse(res, 200, "User logged in successfully", [token, {
+            id: checkUser.id,
+            name: checkUser.name,
+            email: checkUser.email,
+            phone: checkUser.phone
+        }]);
     } catch (error) {
         errorHandler(error, res, "Error logging in user");
     }

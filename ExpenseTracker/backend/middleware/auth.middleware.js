@@ -14,4 +14,6 @@ const authMiddleware = (req, res, next) => {
     } catch (error) {
         return sendResponse(res, 401, 'Unauthorized: Invalid token');
     }
-}
+};
+
+module.exports = authMiddleware;

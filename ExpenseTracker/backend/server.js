@@ -1,16 +1,18 @@
-requiree("dotenv").config();
+require("dotenv").config();
 const express = require("express");
 const app = express();
 const cors = require("cors");
 const db = require("./config/db");
 
 const userRoutes = require("./routers/users.route");
+const expenseRoutes = require("./routers/expense.route");
 
 app.use(cors());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-app.use('/users' , userRoutes);
+app.use('/users', userRoutes);
+app.use('/expense', expenseRoutes);
 
 const startServer = async () => {
     try {

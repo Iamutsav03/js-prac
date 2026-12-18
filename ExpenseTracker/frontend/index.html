@@ -16,6 +16,15 @@
                 <span class="brand-mark" aria-hidden="true">$</span>
                 <span>ExpenseBook</span>
             </a>
+            <nav class="sidebar-nav" aria-label="Main navigation">
+                <button type="button" class="sidebar-link" id="navExpensesBtn">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <rect x="2" y="5" width="20" height="14" rx="2"></rect>
+                        <line x1="2" y1="10" x2="22" y2="10"></line>
+                    </svg>
+                    <span>Expenses</span>
+                </button>
+            </nav>
         </aside>
 
         <div class="main-area">
@@ -47,7 +56,87 @@
                 </div>
             </header>
 
-            <main class="content-area"></main>
+            <main class="content-area">
+                <section class="expenses-view" id="expensesView" hidden>
+                    <div class="expenses-header">
+                        <div>
+                            <h2>Expenses</h2>
+                            <p>Track and manage your recorded spending</p>
+                        </div>
+                        <button type="button" class="button button-primary" id="openAddExpenseBtn">+ Add Expense</button>
+                    </div>
+
+                    <form class="expense-form-card" id="addExpenseForm" hidden>
+                        <div class="expense-form-header">
+                            <h3>Add New Expense</h3>
+                            <button type="button" class="button button-quiet" id="cancelExpenseBtn">Cancel</button>
+                        </div>
+
+                        <div class="expense-form-grid">
+                            <div class="form-field">
+                                <label for="expenseAmount">Amount</label>
+                                <input type="number" id="expenseAmount" name="expense" min="1" step="0.01"
+                                    placeholder="0.00" required>
+                            </div>
+
+                            <div class="form-field">
+                                <label for="expenseDate">Date</label>
+                                <input type="date" id="expenseDate" name="expenseDate" required>
+                            </div>
+
+                            <div class="form-field">
+                                <label for="expenseType">Category</label>
+                                <select id="expenseType" name="expenseType">
+                                    <option value="Food">Food</option>
+                                    <option value="Travel">Travel</option>
+                                    <option value="Shopping">Shopping</option>
+                                    <option value="Bills">Bills</option>
+                                    <option value="Entertainment">Entertainment</option>
+                                    <option value="Healthcare">Healthcare</option>
+                                    <option value="Education">Education</option>
+                                    <option value="Rent">Rent</option>
+                                    <option value="Other">Other</option>
+                                </select>
+                            </div>
+
+                            <div class="form-field" id="customExpenseTypeGroup" hidden>
+                                <label for="customExpenseType">Specify Category</label>
+                                <input type="text" id="customExpenseType" name="customExpenseType"
+                                    placeholder="Enter custom category">
+                            </div>
+
+                            <div class="form-field">
+                                <label for="paymentMethod">Payment Method</label>
+                                <select id="paymentMethod" name="paymentMethod">
+                                    <option value="Cash">Cash</option>
+                                    <option value="UPI">UPI</option>
+                                    <option value="Card">Card</option>
+                                    <option value="Net Banking">Net Banking</option>
+                                    <option value="Other">Other</option>
+                                </select>
+                            </div>
+
+                            <div class="form-field" id="customPaymentMethodGroup" hidden>
+                                <label for="customPaymentMethod">Specify Payment Method</label>
+                                <input type="text" id="customPaymentMethod" name="customPaymentMethod"
+                                    placeholder="Enter payment method">
+                            </div>
+
+                            <div class="form-field form-field-full">
+                                <label for="expenseMessage">Note (Optional)</label>
+                                <input type="text" id="expenseMessage" name="message"
+                                    placeholder="What was this expense for?">
+                            </div>
+                        </div>
+
+                        <div class="expense-form-actions">
+                            <button type="submit" class="button button-primary">Save Expense</button>
+                        </div>
+                    </form>
+
+                    <div class="expenses-list" id="expensesList"></div>
+                </section>
+            </main>
         </div>
     </div>
 
