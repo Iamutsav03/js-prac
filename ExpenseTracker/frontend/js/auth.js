@@ -1,15 +1,45 @@
 const API_BASE_URL = 'http://localhost:3000';
 
 const loginForm = document.querySelector('#login');
+const methodTabs = document.querySelectorAll('.method-tab');
+const loginEmailGroup = document.querySelector('#loginEmailGroup');
+const loginPhoneGroup = document.querySelector('#loginPhoneGroup');
+const loginEmailInput = document.querySelector('#loginEmail');
+const loginPhoneInput = document.querySelector('#loginPhone');
+
+let loginMethod = 'email';
+
+methodTabs.forEach((tab) => {
+    tab.addEventListener('click', () => {
+        loginMethod = tab.dataset.method === 'phone' ? 'phone' : 'email';
+
+        methodTabs.forEach((btn) => {
+            const isActive = btn === tab;
+            btn.classList.toggle('is-active', isActive);
+            btn.setAttribute('aria-selected', String(isActive));
+        });
+
+        const usePhone = loginMethod === 'phone';
+        loginEmailGroup.hidden = usePhone;
+        loginPhoneGroup.hidden = !usePhone;
+        loginEmailInput.required = !usePhone;
+        loginPhoneInput.required = usePhone;
+    });
+});
 
 loginForm?.addEventListener('submit', async (e) => {
     e.preventDefault();
 
-    const email = e.target.email.value.trim();
+    const email = loginEmailInput?.value.trim() || '';
+    const phone = loginPhoneInput?.value.trim() || '';
     const password = e.target.password.value;
 
-    if (!email || !password) {
-        alert('Email and password are required.');
+    const payload = loginMethod === 'phone'
+        ? { phone, password }
+        : { email, password };
+
+    if ((loginMethod === 'phone' && !phone) || (loginMethod === 'email' && !email) || !password) {
+        alert(`${loginMethod === 'phone' ? 'Phone number' : 'Email'} and password are required.`);
         return;
     }
 
@@ -17,10 +47,7 @@ loginForm?.addEventListener('submit', async (e) => {
     if (submitButton) submitButton.disabled = true;
 
     try {
-        const response = await axios.post(`${API_BASE_URL}/users/login`, {
-            email,
-            password
-        });
+        const response = await axios.post(`${API_BASE_URL}/users/login`, payload);
 
         const [token, user] = response.data?.Data || [];
         if (token) {
@@ -30,6 +57,7 @@ loginForm?.addEventListener('submit', async (e) => {
             localStorage.setItem('user', JSON.stringify(user));
         }
 
+        window.dispatchEvent(new Event('auth:login'));
         alert(response.data?.Message || 'User logged in successfully');
         loginForm.reset();
     } catch (error) {

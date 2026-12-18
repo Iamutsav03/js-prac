@@ -4,55 +4,119 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#f5f7fb">
-    <title>Expense Tracker</title>
+    <meta name="theme-color" content="#f5f7f2">
+    <title>ExpenseBook</title>
     <link rel="stylesheet" href="./style.css">
 </head>
 
 <body>
-    <main class="auth-section">
-        <div class="auth-grid">
-            <form class="auth-card" id="login">
-                <div class="form-heading">
-                    <span class="form-icon" aria-hidden="true">↗</span>
-                    <div>
-                        <h3>Welcome back</h3>
-                        <p>Log in to your account</p>
-                    </div>
-                </div>
-                <label for="loginEmail">Email address</label>
-                <input type="email" id="loginEmail" name="email" placeholder="you@example.com" autocomplete="email"
-                    required>
-                <label for="loginPassword">Password</label>
-                <input type="password" id="loginPassword" name="password" placeholder="Enter your password"
-                    autocomplete="current-password" required>
-                <button class="button button-primary form-submit" type="submit">Log in</button>
-            </form>
+    <div class="app-layout">
+        <aside class="sidebar" aria-label="Sidebar">
+            <a class="brand" href="#">
+                <span class="brand-mark" aria-hidden="true">$</span>
+                <span>ExpenseBook</span>
+            </a>
+        </aside>
 
-            <form class="auth-card" id="register">
-                <div class="form-heading">
-                    <span class="form-icon form-icon-warm" aria-hidden="true">✳</span>
-                    <div>
-                        <h3>Create your account</h3>
-                        <p>Start your money reset today</p>
+        <div class="main-area">
+            <header class="topbar">
+                <div class="search-box">
+                    <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        aria-hidden="true">
+                        <circle cx="11" cy="11" r="7"></circle>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                    </svg>
+                    <input type="search" id="searchInput" placeholder="Search..." aria-label="Search">
+                </div>
+
+                <div class="topbar-actions">
+                    <button type="button" class="icon-button" aria-label="Notifications">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                            <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+                        </svg>
+                    </button>
+                    <div class="auth-buttons" id="authButtons">
+                        <button type="button" class="button button-quiet" id="openLoginBtn">Login</button>
+                        <button type="button" class="button button-primary" id="openRegisterBtn">Register</button>
+                    </div>
+                    <div class="user-menu" id="userMenu" hidden>
+                        <span class="user-badge" id="userBadge"></span>
+                        <button type="button" class="button button-quiet" id="logoutBtn">Logout</button>
                     </div>
                 </div>
-                <label for="registerName">Name</label>
-                <input type="text" id="registerName" name="name" placeholder="Your name" autocomplete="name"
-                    required>
-                <label for="registerEmail">Email address</label>
-                <input type="email" id="registerEmail" name="email" placeholder="you@example.com"
-                    autocomplete="email" required>
-                <label for="registerPhone">Phone number</label>
-                <input type="tel" id="registerPhone" name="phone" placeholder="Your phone number" autocomplete="tel"
-                    required>
-                <label for="registerPassword">Password</label>
-                <input type="password" id="registerPassword" name="password" placeholder="Create a password"
-                    autocomplete="new-password" required>
-                <button class="button button-primary form-submit" type="submit">Create account</button>
-            </form>
+            </header>
+
+            <main class="content-area"></main>
         </div>
-    </main>
+    </div>
+
+    <div class="auth-modal" id="authModal" hidden>
+        <section class="auth-section" aria-label="Authentication">
+            <button type="button" class="modal-close" id="closeAuthBtn" aria-label="Close">×</button>
+            <div class="auth-single">
+                <form class="auth-card" id="login" hidden>
+                    <div class="form-heading">
+                        <span class="form-icon" aria-hidden="true">↗</span>
+                        <div>
+                            <h3>Welcome back</h3>
+                            <p>Log in to your account</p>
+                        </div>
+                    </div>
+                    <div class="login-method-toggle" role="tablist" aria-label="Login method">
+                        <button type="button" class="method-tab is-active" data-method="email"
+                            aria-selected="true">Email</button>
+                        <button type="button" class="method-tab" data-method="phone"
+                            aria-selected="false">Phone</button>
+                    </div>
+                    <div class="login-field" id="loginEmailGroup">
+                        <label for="loginEmail">Email address</label>
+                        <input type="email" id="loginEmail" name="email" placeholder="you@example.com"
+                            autocomplete="email" required>
+                    </div>
+                    <div class="login-field" id="loginPhoneGroup" hidden>
+                        <label for="loginPhone">Phone number</label>
+                        <input type="tel" id="loginPhone" name="phone" placeholder="Your phone number"
+                            autocomplete="tel">
+                    </div>
+                    <label for="loginPassword">Password</label>
+                    <input type="password" id="loginPassword" name="password" placeholder="Enter your password"
+                        autocomplete="current-password" required>
+                    <button class="button button-primary form-submit" type="submit">Log in</button>
+                    <p class="auth-switch">Don't have an account? <button type="button" class="link-button"
+                            id="switchToRegister">Register</button></p>
+                </form>
+
+                <form class="auth-card" id="register" hidden>
+                    <div class="form-heading">
+                        <span class="form-icon form-icon-warm" aria-hidden="true">✳</span>
+                        <div>
+                            <h3>Create your account</h3>
+                            <p>Start your money reset today</p>
+                        </div>
+                    </div>
+                    <label for="registerName">Name</label>
+                    <input type="text" id="registerName" name="name" placeholder="Your name" autocomplete="name"
+                        required>
+                    <label for="registerEmail">Email address</label>
+                    <input type="email" id="registerEmail" name="email" placeholder="you@example.com"
+                        autocomplete="email" required>
+                    <label for="registerPhone">Phone number</label>
+                    <input type="tel" id="registerPhone" name="phone" placeholder="Your phone number" autocomplete="tel"
+                        required>
+                    <label for="registerPassword">Password</label>
+                    <input type="password" id="registerPassword" name="password" placeholder="Create a password"
+                        autocomplete="new-password" required>
+                    <label for="registerConfirmPassword">Confirm password</label>
+                    <input type="password" id="registerConfirmPassword" name="confirmPassword"
+                        placeholder="Confirm your password" autocomplete="new-password" required>
+                    <button class="button button-primary form-submit" type="submit">Create account</button>
+                    <p class="auth-switch">Already have an account? <button type="button" class="link-button"
+                            id="switchToLogin">Login</button></p>
+                </form>
+            </div>
+        </section>
+    </div>
 
     <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
     <script type="module" src="./js/main.js"></script>

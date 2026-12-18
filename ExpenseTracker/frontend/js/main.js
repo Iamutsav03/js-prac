@@ -1,0 +1,66 @@
+import './auth.js';
+
+const authButtons = document.querySelector('#authButtons');
+const openLoginBtn = document.querySelector('#openLoginBtn');
+const openRegisterBtn = document.querySelector('#openRegisterBtn');
+const closeAuthBtn = document.querySelector('#closeAuthBtn');
+const authModal = document.querySelector('#authModal');
+const loginForm = document.querySelector('#login');
+const registerForm = document.querySelector('#register');
+const switchToRegisterBtn = document.querySelector('#switchToRegister');
+const switchToLoginBtn = document.querySelector('#switchToLogin');
+const userMenu = document.querySelector('#userMenu');
+const userBadge = document.querySelector('#userBadge');
+const logoutBtn = document.querySelector('#logoutBtn');
+
+function showAuthForm(mode) {
+    loginForm.hidden = mode !== 'login';
+    registerForm.hidden = mode !== 'register';
+    authModal.hidden = false;
+}
+
+function updateAuthUI() {
+    const rawUser = localStorage.getItem('user');
+    if (!rawUser) {
+        authButtons.hidden = false;
+        userMenu.hidden = true;
+        userBadge.textContent = '';
+        return;
+    }
+
+    try {
+        const user = JSON.parse(rawUser);
+        if (user?.name) {
+            userBadge.textContent = user.name;
+            userMenu.hidden = false;
+            authButtons.hidden = true;
+            authModal.hidden = true;
+        }
+    } catch {
+        localStorage.removeItem('user');
+    }
+}
+
+openLoginBtn?.addEventListener('click', () => showAuthForm('login'));
+openRegisterBtn?.addEventListener('click', () => showAuthForm('register'));
+switchToRegisterBtn?.addEventListener('click', () => showAuthForm('register'));
+switchToLoginBtn?.addEventListener('click', () => showAuthForm('login'));
+
+closeAuthBtn?.addEventListener('click', () => {
+    authModal.hidden = true;
+});
+
+authModal?.addEventListener('click', (e) => {
+    if (e.target === authModal) {
+        authModal.hidden = true;
+    }
+});
+
+logoutBtn?.addEventListener('click', () => {
+    localStorage.removeItem('token');
+    localStorage.removeItem('user');
+    updateAuthUI();
+});
+
+window.addEventListener('auth:login', updateAuthUI);
+updateAuthUI();
