@@ -214,6 +214,29 @@ body {
     font-weight: 650;
 }
 
+.button-premium {
+    border-color: #e6d3b3;
+    background: #fdf6ea;
+    color: #8f6327;
+}
+
+.button-premium:hover {
+    background: #faecd6;
+}
+
+.premium-badge {
+    min-height: 42px;
+    padding: 0 14px;
+    display: inline-flex;
+    align-items: center;
+    border: 1px solid #e6d3b3;
+    border-radius: 10px;
+    background: #fdf6ea;
+    color: #8f6327;
+    font-size: 13px;
+    font-weight: 700;
+}
+
 .button-quiet {
     border-color: #e2e8df;
     background: #fff;

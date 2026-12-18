@@ -41,7 +41,8 @@ const registerUser = async (req, res) => {
         return sendResponse(res, 201, "User registered successfully", [token, {
             name: newUser.name,
             email: newUser.email,
-            phone: newUser.phone
+            phone: newUser.phone,
+            isPremium: newUser.isPremium
         }]);
 
     }
@@ -76,7 +77,8 @@ const loginUser = async (req, res) => {
             id: checkUser.id,
             name: checkUser.name,
             email: checkUser.email,
-            phone: checkUser.phone
+            phone: checkUser.phone,
+            isPremium: checkUser.isPremium
         }]);
     } catch (error) {
         errorHandler(error, res, "Error logging in user");

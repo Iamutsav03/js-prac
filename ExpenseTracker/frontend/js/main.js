@@ -1,5 +1,6 @@
 import './auth.js';
 import './expense.js';
+import './payment.js';
 
 const authButtons = document.querySelector('#authButtons');
 const openLoginBtn = document.querySelector('#openLoginBtn');
@@ -11,6 +12,8 @@ const registerForm = document.querySelector('#register');
 const switchToRegisterBtn = document.querySelector('#switchToRegister');
 const switchToLoginBtn = document.querySelector('#switchToLogin');
 const userMenu = document.querySelector('#userMenu');
+const buyPremiumBtn = document.querySelector('#buyPremiumBtn');
+const premiumBadge = document.querySelector('#premiumBadge');
 const userBadge = document.querySelector('#userBadge');
 const logoutBtn = document.querySelector('#logoutBtn');
 
@@ -25,6 +28,8 @@ function updateAuthUI() {
     if (!rawUser) {
         authButtons.hidden = false;
         userMenu.hidden = true;
+        buyPremiumBtn.hidden = true;
+        premiumBadge.hidden = true;
         userBadge.textContent = '';
         return;
     }
@@ -32,7 +37,10 @@ function updateAuthUI() {
     try {
         const user = JSON.parse(rawUser);
         if (user?.name) {
+            const isPremium = Boolean(user.isPremium);
             userBadge.textContent = user.name;
+            buyPremiumBtn.hidden = isPremium;
+            premiumBadge.hidden = !isPremium;
             userMenu.hidden = false;
             authButtons.hidden = true;
             authModal.hidden = true;
