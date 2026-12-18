@@ -1,0 +1,87 @@
+const API_BASE_URL = 'http://localhost:3000';
+
+const loginForm = document.querySelector('#login');
+
+loginForm?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+
+    const email = e.target.email.value.trim();
+    const password = e.target.password.value;
+
+    if (!email || !password) {
+        alert('Email and password are required.');
+        return;
+    }
+
+    const submitButton = loginForm.querySelector('button[type="submit"]');
+    if (submitButton) submitButton.disabled = true;
+
+    try {
+        const response = await axios.post(`${API_BASE_URL}/users/login`, {
+            email,
+            password
+        });
+
+        const [token, user] = response.data?.Data || [];
+        if (token) {
+            localStorage.setItem('token', token);
+        }
+        if (user) {
+            localStorage.setItem('user', JSON.stringify(user));
+        }
+
+        alert(response.data?.Message || 'User logged in successfully');
+        loginForm.reset();
+    } catch (error) {
+        const errorMessage =
+            error.response?.data?.Message ||
+            error.message ||
+            'Error logging in user';
+        alert(errorMessage);
+    } finally {
+        if (submitButton) submitButton.disabled = false;
+    }
+});
+
+const registerForm = document.querySelector('#register');
+registerForm?.addEventListener('submit', async (e) =>{
+    e.preventDefault();
+    const name = e.target.name.value.trim();
+    const email = e.target.email.value.trim();
+    const phone = e.target.phone.value.trim();
+    const password = e.target.password.value;
+    const confirmPassword = e.target.confirmPassword.value;
+
+    if (!name || !email || !phone || !password || !confirmPassword) {
+        alert('All fields are required.');
+        return;
+    }
+
+    if (password !== confirmPassword) {
+        alert('Passwords do not match.');
+        return;
+    }
+
+    const submitButton = registerForm.querySelector('button[type="submit"]');
+    if (submitButton) submitButton.disabled = true;
+
+    try {
+        const response = await axios.post(`${API_BASE_URL}/users/register`, {
+            name,
+            email,
+            phone,
+            password
+        });
+
+        alert(response.data?.Message || 'User registered successfully');
+        registerForm.reset();
+    } catch (error) {
+        const errorMessage =
+            error.response?.data?.Message ||
+            error.message ||
+            'Error registering user';
+        alert(errorMessage);
+    } finally {
+        if (submitButton) submitButton.disabled = false;
+    }
+});
