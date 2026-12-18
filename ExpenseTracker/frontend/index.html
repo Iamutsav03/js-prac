@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#f5f7fb">
+    <title>Expense Tracker</title>
+    <link rel="stylesheet" href="./style.css">
+</head>
+
+<body>
+    <main class="auth-section">
+        <div class="auth-grid">
+            <form class="auth-card" id="login">
+                <div class="form-heading">
+                    <span class="form-icon" aria-hidden="true">↗</span>
+                    <div>
+                        <h3>Welcome back</h3>
+                        <p>Log in to your account</p>
+                    </div>
+                </div>
+                <label for="loginEmail">Email address</label>
+                <input type="email" id="loginEmail" name="email" placeholder="you@example.com" autocomplete="email"
+                    required>
+                <label for="loginPassword">Password</label>
+                <input type="password" id="loginPassword" name="password" placeholder="Enter your password"
+                    autocomplete="current-password" required>
+                <button class="button button-primary form-submit" type="submit">Log in</button>
+            </form>
+
+            <form class="auth-card" id="register">
+                <div class="form-heading">
+                    <span class="form-icon form-icon-warm" aria-hidden="true">✳</span>
+                    <div>
+                        <h3>Create your account</h3>
+                        <p>Start your money reset today</p>
+                    </div>
+                </div>
+                <label for="registerName">Name</label>
+                <input type="text" id="registerName" name="name" placeholder="Your name" autocomplete="name"
+                    required>
+                <label for="registerEmail">Email address</label>
+                <input type="email" id="registerEmail" name="email" placeholder="you@example.com"
+                    autocomplete="email" required>
+                <label for="registerPhone">Phone number</label>
+                <input type="tel" id="registerPhone" name="phone" placeholder="Your phone number" autocomplete="tel"
+                    required>
+                <label for="registerPassword">Password</label>
+                <input type="password" id="registerPassword" name="password" placeholder="Create a password"
+                    autocomplete="new-password" required>
+                <button class="button button-primary form-submit" type="submit">Create account</button>
+            </form>
+        </div>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+    <script type="module" src="./js/auth.js"></script>
+</body>
+
+</html>
