@@ -24,6 +24,17 @@
                     </svg>
                     <span>Expenses</span>
                 </button>
+                <button type="button" class="sidebar-link" id="navLeaderboardBtn">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <path d="M8 21h8"></path>
+                        <path d="M12 17v4"></path>
+                        <path d="M7 4h10v5a5 5 0 0 1-10 0V4z"></path>
+                        <path d="M7 6H4v2a3 3 0 0 0 3 3"></path>
+                        <path d="M17 6h3v2a3 3 0 0 1-3 3"></path>
+                    </svg>
+                    <span>Leaderboard</span>
+                    <span class="sidebar-pro-tag">PRO</span>
+                </button>
             </nav>
         </aside>
 
@@ -137,6 +148,55 @@
                     </form>
 
                     <div class="expenses-list" id="expensesList"></div>
+                </section>
+
+                <section class="leaderboard-view" id="leaderboardView" hidden>
+                    <div class="expenses-header">
+                        <div>
+                            <h2>Leaderboard</h2>
+                            <p>User rankings sorted by daily, weekly, and monthly expenses</p>
+                        </div>
+
+                        <div class="period-tabs" role="tablist" aria-label="Leaderboard period">
+                            <button type="button" class="period-tab is-active" data-period="day"
+                                aria-selected="true">Daily</button>
+                            <button type="button" class="period-tab" data-period="week"
+                                aria-selected="false">Weekly</button>
+                            <button type="button" class="period-tab" data-period="month"
+                                aria-selected="false">Monthly</button>
+                        </div>
+                    </div>
+
+                    <div class="leaderboard-locked" id="leaderboardLocked" hidden>
+                        <span class="premium-badge">★ Premium Feature</span>
+                        <h3>Unlock the Spending Leaderboard</h3>
+                        <p>Upgrade to Premium to compare daily, weekly, and monthly expense rankings.</p>
+                    </div>
+
+                    <div class="leaderboard-card" id="leaderboardCard">
+                        <div class="leaderboard-head">
+                            <span>Rank</span>
+                            <span>User</span>
+                            <span>Total Expense</span>
+                        </div>
+                        <div class="leaderboard-list" id="leaderboardList">
+                            <div class="leaderboard-row">
+                                <span class="leaderboard-rank top-1">1</span>
+                                <span class="leaderboard-name">Aarav Sharma</span>
+                                <strong class="leaderboard-amount">$1,240.00</strong>
+                            </div>
+                            <div class="leaderboard-row">
+                                <span class="leaderboard-rank top-2">2</span>
+                                <span class="leaderboard-name">Priya Nair</span>
+                                <strong class="leaderboard-amount">$980.50</strong>
+                            </div>
+                            <div class="leaderboard-row">
+                                <span class="leaderboard-rank top-3">3</span>
+                                <span class="leaderboard-name">Rohan Verma</span>
+                                <strong class="leaderboard-amount">$745.00</strong>
+                            </div>
+                        </div>
+                    </div>
                 </section>
             </main>
         </div>

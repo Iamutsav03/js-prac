@@ -8,6 +8,7 @@ require("./models/association");
 const userRoutes = require("./routers/users.route");
 const expenseRoutes = require("./routers/expense.route");
 const paymentRoutes = require("./routers/payment.route");
+const premiumRoutes = require("./routers/premium.route");
 
 app.use(cors());
 app.use(express.json());
@@ -16,6 +17,7 @@ app.use(express.urlencoded({ extended: true }));
 app.use('/users', userRoutes);
 app.use('/expense', expenseRoutes);
 app.use('/payment', paymentRoutes);
+app.use('/premium', premiumRoutes);
 
 const startServer = async () => {
     try {
