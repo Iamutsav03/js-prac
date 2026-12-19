@@ -710,6 +710,26 @@ body {
     text-decoration: underline;
 }
 
+.form-status {
+    margin: 0 0 14px;
+    padding: 10px 12px;
+    border-radius: 9px;
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.form-status.is-success {
+    background: #edf4eb;
+    color: var(--green-dark);
+    border: 1px solid #dce5d8;
+}
+
+.form-status.is-error {
+    background: #fdf2f0;
+    color: #9e3b2f;
+    border: 1px solid #f2d5cf;
+}
+
 .auth-card {
     padding: 27px;
     display: flex;

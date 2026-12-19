@@ -6,6 +6,9 @@ const loginEmailGroup = document.querySelector('#loginEmailGroup');
 const loginPhoneGroup = document.querySelector('#loginPhoneGroup');
 const loginEmailInput = document.querySelector('#loginEmail');
 const loginPhoneInput = document.querySelector('#loginPhone');
+const forgotPasswordForm = document.querySelector('#forgotPasswordForm');
+const forgotEmailInput = document.querySelector('#forgotEmail');
+const forgotStatus = document.querySelector('#forgotStatus');
 
 let loginMethod = 'email';
 
@@ -61,7 +64,6 @@ loginForm?.addEventListener('submit', async (e) => {
         const response = await axios.post(`${API_BASE_URL}/users/login`, payload);
 
         saveAuthSession(response.data);
-        alert(response.data?.Message || 'User logged in successfully');
         loginForm.reset();
     } catch (error) {
         const errorMessage =
@@ -105,7 +107,6 @@ registerForm?.addEventListener('submit', async (e) =>{
         });
 
         saveAuthSession(response.data);
-        alert(response.data?.Message || 'User registered successfully');
         registerForm.reset();
     } catch (error) {
         const errorMessage =
@@ -113,6 +114,39 @@ registerForm?.addEventListener('submit', async (e) =>{
             error.message ||
             'Error registering user';
         alert(errorMessage);
+    } finally {
+        if (submitButton) submitButton.disabled = false;
+    }
+});
+
+forgotPasswordForm?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+
+    const email = forgotEmailInput?.value.trim() || '';
+    if (!email) return;
+
+    const submitButton = forgotPasswordForm.querySelector('button[type="submit"]');
+    if (submitButton) submitButton.disabled = true;
+
+    if (forgotStatus) {
+        forgotStatus.hidden = true;
+        forgotStatus.className = 'form-status';
+    }
+
+    try {
+        const response = await axios.post(`${API_BASE_URL}/password/forgotpassword`, { email });
+        if (forgotStatus) {
+            forgotStatus.textContent = response.data?.Message || 'Password reset email sent!';
+            forgotStatus.className = 'form-status is-success';
+            forgotStatus.hidden = false;
+        }
+        forgotPasswordForm.reset();
+    } catch (error) {
+        if (forgotStatus) {
+            forgotStatus.textContent = error.response?.data?.Message || 'Could not send reset email';
+            forgotStatus.className = 'form-status is-error';
+            forgotStatus.hidden = false;
+        }
     } finally {
         if (submitButton) submitButton.disabled = false;
     }

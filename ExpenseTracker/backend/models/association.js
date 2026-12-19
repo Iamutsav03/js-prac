@@ -3,6 +3,7 @@ const expenseDb = require('./expense.model');
 const orderDb = require('./order.model');
 const dailyExpenseDb = require('./dailyExpense.model');
 const periodicExpenseDb = require('./periodicExpense.model');
+const forgotPasswordDb = require('./forgotPassword.model');
 
 userDb.hasMany(expenseDb, {
     foreignKey: 'userId',
@@ -40,10 +41,20 @@ periodicExpenseDb.belongsTo(userDb, {
     foreignKey: 'userId',
 });
 
+userDb.hasMany(forgotPasswordDb, {
+    foreignKey: 'userId',
+    onDelete: 'CASCADE',
+});
+
+forgotPasswordDb.belongsTo(userDb, {
+    foreignKey: 'userId',
+});
+
 module.exports = {
     userDb,
     expenseDb,
     orderDb,
     dailyExpenseDb,
-    periodicExpenseDb
+    periodicExpenseDb,
+    forgotPasswordDb
 };

@@ -10,8 +10,12 @@ const closeAuthBtn = document.querySelector('#closeAuthBtn');
 const authModal = document.querySelector('#authModal');
 const loginForm = document.querySelector('#login');
 const registerForm = document.querySelector('#register');
+const forgotPasswordForm = document.querySelector('#forgotPasswordForm');
+const forgotStatus = document.querySelector('#forgotStatus');
 const switchToRegisterBtn = document.querySelector('#switchToRegister');
 const switchToLoginBtn = document.querySelector('#switchToLogin');
+const forgotPasswordBtn = document.querySelector('#forgotPasswordBtn');
+const backToLoginBtn = document.querySelector('#backToLoginBtn');
 const userMenu = document.querySelector('#userMenu');
 const buyPremiumBtn = document.querySelector('#buyPremiumBtn');
 const premiumBadge = document.querySelector('#premiumBadge');
@@ -21,6 +25,12 @@ const logoutBtn = document.querySelector('#logoutBtn');
 function showAuthForm(mode) {
     loginForm.hidden = mode !== 'login';
     registerForm.hidden = mode !== 'register';
+    if (forgotPasswordForm) forgotPasswordForm.hidden = mode !== 'forgot';
+    if (forgotStatus) {
+        forgotStatus.hidden = true;
+        forgotStatus.textContent = '';
+        forgotStatus.className = 'form-status';
+    }
     authModal.hidden = false;
 }
 
@@ -55,6 +65,8 @@ openLoginBtn?.addEventListener('click', () => showAuthForm('login'));
 openRegisterBtn?.addEventListener('click', () => showAuthForm('register'));
 switchToRegisterBtn?.addEventListener('click', () => showAuthForm('register'));
 switchToLoginBtn?.addEventListener('click', () => showAuthForm('login'));
+forgotPasswordBtn?.addEventListener('click', () => showAuthForm('forgot'));
+backToLoginBtn?.addEventListener('click', () => showAuthForm('login'));
 
 closeAuthBtn?.addEventListener('click', () => {
     authModal.hidden = true;

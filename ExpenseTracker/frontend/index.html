@@ -227,6 +227,8 @@
                     <input type="password" id="loginPassword" name="password" placeholder="Enter your password"
                         autocomplete="current-password" required>
                     <button class="button button-primary form-submit" type="submit">Log in</button>
+                    <p class="auth-switch"><button type="button" class="link-button"
+                            id="forgotPasswordBtn">Forgot password?</button></p>
                     <p class="auth-switch">Don't have an account? <button type="button" class="link-button"
                             id="switchToRegister">Register</button></p>
                 </form>
@@ -257,6 +259,23 @@
                     <button class="button button-primary form-submit" type="submit">Create account</button>
                     <p class="auth-switch">Already have an account? <button type="button" class="link-button"
                             id="switchToLogin">Login</button></p>
+                </form>
+
+                <form class="auth-card" id="forgotPasswordForm" hidden>
+                    <div class="form-heading">
+                        <span class="form-icon" aria-hidden="true">✉</span>
+                        <div>
+                            <h3>Forgot password</h3>
+                            <p>Enter your email to get a reset link</p>
+                        </div>
+                    </div>
+                    <label for="forgotEmail">Email address</label>
+                    <input type="email" id="forgotEmail" name="email" placeholder="you@example.com" autocomplete="email"
+                        required>
+                    <p class="form-status" id="forgotStatus" hidden></p>
+                    <button class="button button-primary form-submit" type="submit">Send Reset Link</button>
+                    <p class="auth-switch">Remembered your password? <button type="button" class="link-button"
+                            id="backToLoginBtn">Back to Login</button></p>
                 </form>
             </div>
         </section>
