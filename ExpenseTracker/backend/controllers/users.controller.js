@@ -1,4 +1,5 @@
 const { Op } = require('sequelize');
+const db = require('../config/db');
 const User = require('../models/users.model');
 const sendResponse = require('../utils/sendResponse');
 const errorHandler = require('../utils/errorHandler');
@@ -6,10 +7,12 @@ const bcrypt = require('bcrypt');
 const jwt = require('jsonwebtoken');
 
 const registerUser = async (req, res) => {
+    const transaction = await db.transaction();
     try {
         const { name, email, phone, password } = req.body;
 
         if (!name || !email || !phone || !password) {
+            await transaction.rollback();
             return sendResponse(res, 400, "All fields are required");
         }
 
@@ -19,34 +22,41 @@ const registerUser = async (req, res) => {
                     { email: email },
                     { phone: phone }
                 ]
-            }
+            },
+            transaction
         });
         if (checkUser) {
+            await transaction.rollback();
             return sendResponse(res, 400, "User already exists");
         }
 
         const hashedPassword = await bcrypt.hash(password, 10);
 
-        const newUser = await User.create({
-            name,
-            email,
-            phone,
-            password: hashedPassword
-        });
+        const newUser = await User.create(
+            {
+                name,
+                email,
+                phone,
+                password: hashedPassword
+            },
+            { transaction }
+        );
+
+        await transaction.commit();
+
         const token = jwt.sign(
             { id: newUser.id },
             process.env.JWT_SECRET,
             { expiresIn: '1h' }
-        )
+        );
         return sendResponse(res, 201, "User registered successfully", [token, {
             name: newUser.name,
             email: newUser.email,
             phone: newUser.phone,
             isPremium: newUser.isPremium
         }]);
-
-    }
-    catch (error) {
+    } catch (error) {
+        await transaction.rollback();
         errorHandler(error, res, "Error registering user");
     }
 };

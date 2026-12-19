@@ -31,13 +31,18 @@ const Expense = db.define(
         expenseType: {
             type: DataTypes.ENUM(
                 'Food',
+                'Groceries',
                 'Travel',
                 'Shopping',
+                'Clothing',
                 'Bills',
                 'Entertainment',
                 'Healthcare',
                 'Education',
                 'Rent',
+                'Subscriptions',
+                'Fitness',
+                'Gifts',
                 'Other'
             ),
             allowNull: false,

@@ -3,6 +3,7 @@ const Expense = require('../models/expense.model');
 const sendResponse = require('../utils/sendResponse');
 const errorHandler = require('../utils/errorHandler');
 const { getDateKey, adjustAggregates } = require('../services/expenseAggregationService');
+const { suggestExpenseCategory } = require('../services/geminiService');
 
 const addExpense = async (req, res) => {
     const transaction = await db.transaction();
@@ -185,10 +186,25 @@ const deleteExpense = async (req, res) => {
     }
 };
 
+const suggestCategory = async (req, res) => {
+    try {
+        const text = (req.body?.text || req.body?.description || req.body?.message || '').trim();
+        if (!text) {
+            return sendResponse(res, 400, 'Please enter a description to get a category suggestion');
+        }
+
+        const category = await suggestExpenseCategory(text);
+        return sendResponse(res, 200, 'Category suggested successfully', { category });
+    } catch (error) {
+        errorHandler(error, res, 'Error suggesting category');
+    }
+};
+
 module.exports = {
     addExpense,
     getExpenses,
     getExpenseById,
     updateExpense,
-    deleteExpense
+    deleteExpense,
+    suggestCategory
 };

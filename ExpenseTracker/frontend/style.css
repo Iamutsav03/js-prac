@@ -329,6 +329,21 @@ body {
     grid-column: 1 / -1;
 }
 
+.note-with-action {
+    display: flex;
+    gap: 8px;
+}
+
+.note-with-action input {
+    flex: 1;
+}
+
+.suggest-btn {
+    flex-shrink: 0;
+    height: 44px;
+    font-size: 13px;
+}
+
 .form-field label {
     margin: 0 0 7px;
     color: #48534b;

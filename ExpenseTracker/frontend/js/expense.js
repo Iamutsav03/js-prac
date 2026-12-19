@@ -19,6 +19,7 @@ const paymentMethodSelect = document.querySelector('#paymentMethod');
 const customPaymentMethodGroup = document.querySelector('#customPaymentMethodGroup');
 const customPaymentMethodInput = document.querySelector('#customPaymentMethod');
 const expenseMessageInput = document.querySelector('#expenseMessage');
+const suggestCategoryBtn = document.querySelector('#suggestCategoryBtn');
 
 let allExpenses = [];
 
@@ -186,6 +187,43 @@ expenseTypeSelect?.addEventListener('change', () => {
 
 paymentMethodSelect?.addEventListener('change', () => {
     toggleOtherField(paymentMethodSelect, customPaymentMethodGroup, customPaymentMethodInput);
+});
+
+suggestCategoryBtn?.addEventListener('click', async () => {
+    const token = localStorage.getItem('token');
+    if (!token) {
+        alert('Please log in first.');
+        return;
+    }
+
+    const text = expenseMessageInput.value.trim();
+    if (!text) {
+        alert('Enter a note/description first so AI can suggest a category.');
+        return;
+    }
+
+    const originalText = suggestCategoryBtn.textContent;
+    suggestCategoryBtn.disabled = true;
+    suggestCategoryBtn.textContent = 'Suggesting...';
+
+    try {
+        const response = await axios.post(
+            `${API_BASE_URL}/expense/suggest-category`,
+            { text },
+            { headers: { Authorization: `Bearer ${token}` } }
+        );
+
+        const suggestedCategory = response.data?.Data?.category;
+        if (suggestedCategory) {
+            expenseTypeSelect.value = suggestedCategory;
+            toggleOtherField(expenseTypeSelect, customExpenseTypeGroup, customExpenseTypeInput);
+        }
+    } catch (error) {
+        alert(error.response?.data?.Message || 'Could not suggest category');
+    } finally {
+        suggestCategoryBtn.disabled = false;
+        suggestCategoryBtn.textContent = originalText;
+    }
 });
 
 addExpenseForm?.addEventListener('submit', async (e) => {

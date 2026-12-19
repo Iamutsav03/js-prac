@@ -7,11 +7,13 @@ const {
     getExpenses,
     getExpenseById,
     updateExpense,
-    deleteExpense
+    deleteExpense,
+    suggestCategory
 } = require('../controllers/expense.controller');
 
 router.use(authMiddleware);
 
+router.post('/suggest-category', suggestCategory);
 router.post('/', addExpense);
 router.get('/', getExpenses);
 router.get('/:id', getExpenseById);

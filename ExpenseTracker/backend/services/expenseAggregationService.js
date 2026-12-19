@@ -1,74 +1,113 @@
 const DailyExpense = require('../models/dailyExpense.model');
 const PeriodicExpense = require('../models/periodicExpense.model');
 
-const pad = (num) => String(num).padStart(2, '0');
+// dates always look like 2026-05-09
+function twoDigits(number) {
+    return String(number).padStart(2, '0');
+}
 
-const toLocalDate = (dateValue) => {
-    const date = dateValue ? new Date(dateValue) : new Date();
-    return Number.isNaN(date.getTime()) ? new Date() : date;
-};
+// converts any date input into a valid JavaScript Date object
+function parseDate(dateInput) {
+    if (!dateInput) {
+        return new Date();
+    }
 
-const getDateKey = (dateValue) => {
-    const d = toLocalDate(dateValue);
-    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-};
+    const parsed = new Date(dateInput);
+    if (Number.isNaN(parsed.getTime())) {
+        return new Date();
+    }
 
-// Calendar week key: Monday's date (YYYY-MM-DD) of the week containing dateValue
-const getWeekKey = (dateValue) => {
-    const d = toLocalDate(dateValue);
-    const localDay = new Date(d.getFullYear(), d.getMonth(), d.getDate());
-    const dayOfWeek = localDay.getDay(); // 0 = Sun, 1 = Mon, ..., 6 = Sat
-    const diffToMonday = dayOfWeek === 0 ? -6 : 1 - dayOfWeek;
-    localDay.setDate(localDay.getDate() + diffToMonday);
-    return getDateKey(localDay);
-};
+    return parsed;
+}
 
-// Calendar month key: YYYY-MM
-const getMonthKey = (dateValue) => {
-    const d = toLocalDate(dateValue);
-    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}`;
-};
+// Returns day string like "2026-12-19"
+function getDateKey(dateInput) {
+    const date = parseDate(dateInput);
+    const year = date.getFullYear();
+    const month = twoDigits(date.getMonth() + 1);
+    const day = twoDigits(date.getDate());
 
-const upsertAggregate = async (Model, where, delta, transaction) => {
-    const [record] = await Model.findOrCreate({
-        where,
-        defaults: { ...where, totalExpense: 0 },
+    return `${year}-${month}-${day}`;
+}
+
+// Returns Monday's date of that week like "2026-12-14"
+function getWeekKey(dateInput) {
+    const date = parseDate(dateInput);
+    const monday = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+
+    // getDay(): 0 = Sunday, 1 = Monday, ..., 6 = Saturday
+    const dayOfWeek = monday.getDay();
+
+    // If Sunday (0), go back 6 days; otherwise go back (dayOfWeek - 1) days
+    const daysSinceMonday = dayOfWeek === 0 ? 6 : dayOfWeek - 1;
+    monday.setDate(monday.getDate() - daysSinceMonday);
+
+    return getDateKey(monday);
+}
+
+// Returns month string like "2026-12"
+function getMonthKey(dateInput) {
+    const date = parseDate(dateInput);
+    const year = date.getFullYear();
+    const month = twoDigits(date.getMonth() + 1);
+
+    return `${year}-${month}`;
+}
+
+// Finds an existing summary row (or creates a new one with 0), then adds/subtracts amountChange
+async function updateTotalInTable(Model, searchFields, amountChange, transaction) {
+    const [row] = await Model.findOrCreate({
+        where: searchFields,
+        defaults: {
+            ...searchFields,
+            totalExpense: 0
+        },
         transaction
     });
 
-    const nextTotal = Math.max(0, Number(record.totalExpense) + Number(delta));
-    await record.update({ totalExpense: nextTotal }, { transaction });
-};
+    let newTotal = Number(row.totalExpense) + Number(amountChange);
+    if (newTotal < 0) {
+        newTotal = 0;
+    }
 
-const adjustAggregates = async ({ userId, expenseDate, delta, transaction }) => {
-    const numericDelta = Number(delta);
-    if (!numericDelta) return;
+    await row.update({ totalExpense: newTotal }, { transaction });
+}
 
-    const dateKey = getDateKey(expenseDate);
+// Updates Daily, Weekly, and Monthly summary tables when an expense is added, edited, or deleted
+async function adjustAggregates({ userId, expenseDate, delta, transaction }) {
+    const amountChange = Number(delta);
+    if (!amountChange) {
+        return;
+    }
+
+    const dayKey = getDateKey(expenseDate);
     const weekKey = getWeekKey(expenseDate);
     const monthKey = getMonthKey(expenseDate);
 
-    await upsertAggregate(
+    // 1. Update DailyExpenses table
+    await updateTotalInTable(
         DailyExpense,
-        { userId, expenseDate: dateKey },
-        numericDelta,
+        { userId, expenseDate: dayKey },
+        amountChange,
         transaction
     );
 
-    await upsertAggregate(
+    // 2. Update Weekly total in PeriodicExpenses table
+    await updateTotalInTable(
         PeriodicExpense,
         { userId, periodType: 'week', periodKey: weekKey },
-        numericDelta,
+        amountChange,
         transaction
     );
 
-    await upsertAggregate(
+    // 3. Update Monthly total in PeriodicExpenses table
+    await updateTotalInTable(
         PeriodicExpense,
         { userId, periodType: 'month', periodKey: monthKey },
-        numericDelta,
+        amountChange,
         transaction
     );
-};
+}
 
 module.exports = {
     getDateKey,
