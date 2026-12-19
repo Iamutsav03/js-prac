@@ -2,13 +2,12 @@ const express = require('express');
 const router = express.Router();
 
 const authMiddleware = require('../middleware/auth.middleware');
+const premiumMiddleware = require('../middleware/premium.middleware');
+const { getLeaderboard } = require('../controllers/premium.controller');
 
-router.use(authMiddleware);
+router.use(authMiddleware, premiumMiddleware);
 
 // GET /premium/leaderboard?period=day|week|month
-// TODO: Connect premiumMiddleware and leaderboard controller
-router.get('/leaderboard', (req, res) => {
-    res.status(501).json({ Message: 'Leaderboard controller not implemented yet' });
-});
+router.get('/leaderboard', getLeaderboard);
 
 module.exports = router;
