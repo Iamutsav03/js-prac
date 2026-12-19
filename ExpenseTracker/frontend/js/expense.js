@@ -1,7 +1,9 @@
 const API_BASE_URL = 'http://localhost:3000';
 
 const navExpensesBtn = document.querySelector('#navExpensesBtn');
+const navLeaderboardBtn = document.querySelector('#navLeaderboardBtn');
 const expensesView = document.querySelector('#expensesView');
+const leaderboardView = document.querySelector('#leaderboardView');
 const openAddExpenseBtn = document.querySelector('#openAddExpenseBtn');
 const addExpenseForm = document.querySelector('#addExpenseForm');
 const cancelExpenseBtn = document.querySelector('#cancelExpenseBtn');
@@ -156,7 +158,9 @@ async function handleDeleteExpense(id) {
 
 navExpensesBtn?.addEventListener('click', () => {
     navExpensesBtn.classList.add('is-active');
+    navLeaderboardBtn?.classList.remove('is-active');
     expensesView.hidden = false;
+    if (leaderboardView) leaderboardView.hidden = true;
     fetchExpenses();
 });
 

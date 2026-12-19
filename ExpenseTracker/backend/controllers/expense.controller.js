@@ -1,31 +1,48 @@
+const db = require('../config/db');
 const Expense = require('../models/expense.model');
 const sendResponse = require('../utils/sendResponse');
 const errorHandler = require('../utils/errorHandler');
+const { getDateKey, adjustAggregates } = require('../services/expenseAggregationService');
 
 const addExpense = async (req, res) => {
+    const transaction = await db.transaction();
     try {
         const userId = req.user?.id;
         const { expense, message, expenseType, paymentMethod, expenseDate } = req.body;
 
-        if (!expense) {
+        if (expense === undefined || expense === null || expense === '') {
+            await transaction.rollback();
             return sendResponse(res, 400, 'Expense amount is required');
         }
 
         if (Number(expense) < 1) {
+            await transaction.rollback();
             return sendResponse(res, 400, 'Expense amount must be at least 1');
         }
 
-        const newExpense = await Expense.create({
+        const newExpense = await Expense.create(
+            {
+                userId,
+                expense,
+                message,
+                expenseType,
+                paymentMethod,
+                expenseDate
+            },
+            { transaction }
+        );
+
+        await adjustAggregates({
             userId,
-            expense,
-            message,
-            expenseType,
-            paymentMethod,
-            expenseDate
+            expenseDate: newExpense.expenseDate,
+            delta: Number(newExpense.expense),
+            transaction
         });
 
+        await transaction.commit();
         return sendResponse(res, 201, 'Expense added successfully', newExpense);
     } catch (error) {
+        await transaction.rollback();
         errorHandler(error, res, 'Error adding expense');
     }
 };
@@ -64,53 +81,106 @@ const getExpenseById = async (req, res) => {
 };
 
 const updateExpense = async (req, res) => {
+    const transaction = await db.transaction();
     try {
         const userId = req.user?.id;
         const { id } = req.params;
         const { expense, message, expenseType, paymentMethod, expenseDate } = req.body;
 
         const expenseItem = await Expense.findOne({
-            where: { id, userId }
+            where: { id, userId },
+            transaction
         });
 
         if (!expenseItem) {
+            await transaction.rollback();
             return sendResponse(res, 404, 'Expense not found');
         }
 
         if (expense !== undefined && Number(expense) < 1) {
+            await transaction.rollback();
             return sendResponse(res, 400, 'Expense amount must be at least 1');
         }
 
-        await expenseItem.update({
-            ...(expense !== undefined && { expense }),
-            ...(message !== undefined && { message }),
-            ...(expenseType !== undefined && { expenseType }),
-            ...(paymentMethod !== undefined && { paymentMethod }),
-            ...(expenseDate !== undefined && { expenseDate })
-        });
+        const oldAmount = Number(expenseItem.expense);
+        const oldDate = expenseItem.expenseDate;
 
+        await expenseItem.update(
+            {
+                ...(expense !== undefined && { expense }),
+                ...(message !== undefined && { message }),
+                ...(expenseType !== undefined && { expenseType }),
+                ...(paymentMethod !== undefined && { paymentMethod }),
+                ...(expenseDate !== undefined && { expenseDate })
+            },
+            { transaction }
+        );
+
+        const newAmount = Number(expenseItem.expense);
+        const newDate = expenseItem.expenseDate;
+
+        if (getDateKey(oldDate) === getDateKey(newDate)) {
+            await adjustAggregates({
+                userId,
+                expenseDate: newDate,
+                delta: newAmount - oldAmount,
+                transaction
+            });
+        } else {
+            await adjustAggregates({
+                userId,
+                expenseDate: oldDate,
+                delta: -oldAmount,
+                transaction
+            });
+            await adjustAggregates({
+                userId,
+                expenseDate: newDate,
+                delta: newAmount,
+                transaction
+            });
+        }
+
+        await transaction.commit();
         return sendResponse(res, 200, 'Expense updated successfully', expenseItem);
     } catch (error) {
+        await transaction.rollback();
         errorHandler(error, res, 'Error updating expense');
     }
 };
 
 const deleteExpense = async (req, res) => {
+    const transaction = await db.transaction();
     try {
         const userId = req.user?.id;
         const { id } = req.params;
 
         const expenseItem = await Expense.findOne({
-            where: { id, userId }
+            where: { id, userId },
+            transaction
         });
 
         if (!expenseItem) {
+            await transaction.rollback();
             return sendResponse(res, 404, 'Expense not found');
         }
 
-        await expenseItem.destroy();
+        const oldAmount = Number(expenseItem.expense);
+        const oldDate = expenseItem.expenseDate;
+
+        await expenseItem.destroy({ transaction });
+
+        await adjustAggregates({
+            userId,
+            expenseDate: oldDate,
+            delta: -oldAmount,
+            transaction
+        });
+
+        await transaction.commit();
         return sendResponse(res, 200, 'Expense deleted successfully');
     } catch (error) {
+        await transaction.rollback();
         errorHandler(error, res, 'Error deleting expense');
     }
 };
