@@ -1,3 +1,5 @@
+import { renderPaginationBar } from './pagination.js';
+
 const API_BASE_URL = 'http://localhost:3000';
 
 const navExpensesBtn = document.querySelector('#navExpensesBtn');
@@ -12,6 +14,7 @@ const openAddExpenseBtn = document.querySelector('#openAddExpenseBtn');
 const addExpenseForm = document.querySelector('#addExpenseForm');
 const cancelExpenseBtn = document.querySelector('#cancelExpenseBtn');
 const expensesList = document.querySelector('#expensesList');
+const expensePagination = document.querySelector('#expensePagination');
 const searchInput = document.querySelector('#searchInput');
 
 const expenseAmountInput = document.querySelector('#expenseAmount');
@@ -26,6 +29,8 @@ const expenseMessageInput = document.querySelector('#expenseMessage');
 const suggestCategoryBtn = document.querySelector('#suggestCategoryBtn');
 
 let allExpenses = [];
+let currentPage = 1;
+const EXPENSES_PER_PAGE = 5;
 
 function setDefaultDate() {
     if (expenseDateInput && !expenseDateInput.value) {
@@ -131,18 +136,32 @@ async function fetchExpenses() {
     if (!token) {
         allExpenses = [];
         renderEmptyState('Please log in to view and add your expenses.');
+        renderPaginationBar(expensePagination, { currentPage: 1, totalPages: 1, totalItems: 0 });
         return;
     }
 
     try {
         const response = await axios.get(`${API_BASE_URL}/expense`, {
+            params: { page: currentPage, limit: EXPENSES_PER_PAGE },
             headers: { Authorization: `Bearer ${token}` }
         });
-        allExpenses = Array.isArray(response.data?.Data) ? response.data.Data : [];
+
+        const payload = response.data?.Data;
+        allExpenses = Array.isArray(payload?.items) ? payload.items : [];
+        const pagination = payload?.pagination || { currentPage: 1, totalPages: 1, totalItems: 0 };
+
         renderExpenses(allExpenses);
+        renderPaginationBar(expensePagination, {
+            ...pagination,
+            onPageChange: (nextPage) => {
+                currentPage = nextPage;
+                fetchExpenses();
+            }
+        });
     } catch (error) {
         const msg = error.response?.data?.Message || 'Could not load expenses.';
         renderEmptyState(msg);
+        renderPaginationBar(expensePagination, { currentPage: 1, totalPages: 1, totalItems: 0 });
     }
 }
 
@@ -154,8 +173,10 @@ async function handleDeleteExpense(id) {
         await axios.delete(`${API_BASE_URL}/expense/${id}`, {
             headers: { Authorization: `Bearer ${token}` }
         });
-        allExpenses = allExpenses.filter((item) => item.id !== id);
-        renderExpenses(allExpenses);
+        if (allExpenses.length === 1 && currentPage > 1) {
+            currentPage -= 1;
+        }
+        await fetchExpenses();
     } catch (error) {
         alert(error.response?.data?.Message || 'Error deleting expense');
     }
@@ -286,6 +307,7 @@ addExpenseForm?.addEventListener('submit', async (e) => {
         toggleOtherField(expenseTypeSelect, customExpenseTypeGroup, customExpenseTypeInput);
         toggleOtherField(paymentMethodSelect, customPaymentMethodGroup, customPaymentMethodInput);
         addExpenseForm.hidden = true;
+        currentPage = 1;
         await fetchExpenses();
     } catch (error) {
         alert(error.response?.data?.Message || 'Error adding expense');
@@ -308,7 +330,9 @@ window.addEventListener('auth:login', () => {
 
 window.addEventListener('auth:logout', () => {
     allExpenses = [];
+    currentPage = 1;
     addExpenseForm.hidden = true;
+    renderPaginationBar(expensePagination, { currentPage: 1, totalPages: 1, totalItems: 0 });
     if (!expensesView.hidden) {
         renderEmptyState('Please log in to view and add your expenses.');
     }

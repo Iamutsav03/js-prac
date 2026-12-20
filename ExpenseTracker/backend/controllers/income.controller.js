@@ -57,6 +57,30 @@ const getIncomes = async (req, res) => {
             where.incomeDate = { [Op.between]: [range.startDate, range.endDate] };
         }
 
+        const hasPagination = req.query.page !== undefined || req.query.limit !== undefined;
+        if (hasPagination) {
+            const page = Math.max(1, parseInt(req.query.page, 10) || 1);
+            const limit = Math.min(50, Math.max(1, parseInt(req.query.limit, 10) || 5));
+            const offset = (page - 1) * limit;
+
+            const { count, rows } = await Income.findAndCountAll({
+                where,
+                order: [['incomeDate', 'DESC'], ['createdAt', 'DESC']],
+                limit,
+                offset
+            });
+
+            return sendResponse(res, 200, 'Incomes fetched successfully', {
+                items: rows,
+                pagination: {
+                    totalItems: count,
+                    totalPages: Math.max(1, Math.ceil(count / limit)),
+                    currentPage: page,
+                    limit
+                }
+            });
+        }
+
         const incomes = await Income.findAll({
             where,
             order: [['incomeDate', 'DESC'], ['createdAt', 'DESC']]

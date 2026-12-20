@@ -47,7 +47,7 @@ const registerUser = async (req, res) => {
         const token = jwt.sign(
             { id: newUser.id },
             process.env.JWT_SECRET,
-            { expiresIn: '1h' }
+            { expiresIn: '24h' }
         );
         return sendResponse(res, 201, "User registered successfully", [token, {
             name: newUser.name,
@@ -81,7 +81,7 @@ const loginUser = async (req, res) => {
         const token = jwt.sign(
             { id: checkUser.id },
             process.env.JWT_SECRET,
-            { expiresIn: '1h' }
+            { expiresIn: '24h' }
         );
         return sendResponse(res, 200, "User logged in successfully", [token, {
             id: checkUser.id,

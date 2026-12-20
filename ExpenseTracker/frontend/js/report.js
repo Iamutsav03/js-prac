@@ -1,3 +1,5 @@
+import { renderPaginationBar } from './pagination.js';
+
 const API_BASE_URL = 'http://localhost:3000';
 
 const navReportBtn = document.querySelector('#navReportBtn');
@@ -15,9 +17,12 @@ const reportLocked = document.querySelector('#reportLocked');
 const reportCard = document.querySelector('#reportCard');
 const reportTableBody = document.querySelector('#reportTableBody');
 const reportTableFoot = document.querySelector('#reportTableFoot');
+const reportPagination = document.querySelector('#reportPagination');
 const searchInput = document.querySelector('#searchInput');
 
 let currentReportPeriod = 'all';
+let currentReportPage = 1;
+const REPORT_ROWS_PER_PAGE = 10;
 let reportExpenses = [];
 let reportIncomes = [];
 
@@ -55,6 +60,7 @@ function showLockedReport() {
     reportLocked.hidden = false;
     reportCard.hidden = true;
     if (reportPeriodTabs) reportPeriodTabs.hidden = true;
+    renderPaginationBar(reportPagination, { currentPage: 1, totalPages: 1, totalItems: 0 });
     reportTableBody.replaceChildren();
     reportTableFoot.replaceChildren();
 }
@@ -95,22 +101,35 @@ function renderReportTable() {
         cell.textContent = query ? 'No matching records found.' : 'No income or expenses recorded for this period.';
         emptyRow.appendChild(cell);
         reportTableBody.appendChild(emptyRow);
+        renderPaginationBar(reportPagination, { currentPage: 1, totalPages: 1, totalItems: 0 });
         return;
     }
 
-    // Group entries by dateKey in chronological order
+    // Sort chronologically and compute grand totals across the entire period
     entries.sort((a, b) => a.dateKey.localeCompare(b.dateKey));
 
-    const groupedByDate = new Map();
+    let grandTotalIncome = 0;
+    let grandTotalExpense = 0;
     entries.forEach((entry) => {
+        grandTotalIncome += entry.income;
+        grandTotalExpense += entry.expense;
+    });
+
+    const totalItems = entries.length;
+    const totalPages = Math.max(1, Math.ceil(totalItems / REPORT_ROWS_PER_PAGE));
+    if (currentReportPage > totalPages) {
+        currentReportPage = totalPages;
+    }
+    const startIndex = (currentReportPage - 1) * REPORT_ROWS_PER_PAGE;
+    const pageEntries = entries.slice(startIndex, startIndex + REPORT_ROWS_PER_PAGE);
+
+    const groupedByDate = new Map();
+    pageEntries.forEach((entry) => {
         if (!groupedByDate.has(entry.dateKey)) {
             groupedByDate.set(entry.dateKey, []);
         }
         groupedByDate.get(entry.dateKey).push(entry);
     });
-
-    let grandTotalIncome = 0;
-    let grandTotalExpense = 0;
 
     groupedByDate.forEach((dayEntries, dateKey) => {
         let dayIncome = 0;
@@ -143,28 +162,37 @@ function renderReportTable() {
             reportTableBody.appendChild(tr);
         });
 
-        grandTotalIncome += dayIncome;
-        grandTotalExpense += dayExpense;
+        // Show per-date subtotal rows only for Weekly and Monthly views
+        if (currentReportPeriod === 'week' || currentReportPeriod === 'month') {
+            const subRow = document.createElement('tr');
+            subRow.className = 'report-subtotal-row';
+            const subLabelTd = document.createElement('td');
+            subLabelTd.colSpan = 3;
+            subLabelTd.className = 'report-row-label';
+            subLabelTd.textContent = `Subtotal (${formatDisplayDate(dateKey)})`;
+            subRow.appendChild(subLabelTd);
 
-        // Per-date subtotal row (like in the reference sheet)
-        const subRow = document.createElement('tr');
-        subRow.className = 'report-subtotal-row';
-        const subLabelTd = document.createElement('td');
-        subLabelTd.colSpan = 3;
-        subLabelTd.className = 'report-row-label';
-        subLabelTd.textContent = `Subtotal (${formatDisplayDate(dateKey)})`;
-        subRow.appendChild(subLabelTd);
+            const subIncTd = document.createElement('td');
+            subIncTd.className = 'num-col';
+            subIncTd.textContent = formatMoney(dayIncome);
 
-        const subIncTd = document.createElement('td');
-        subIncTd.className = 'num-col';
-        subIncTd.textContent = formatMoney(dayIncome);
+            const subExpTd = document.createElement('td');
+            subExpTd.className = 'num-col';
+            subExpTd.textContent = formatMoney(dayExpense);
 
-        const subExpTd = document.createElement('td');
-        subExpTd.className = 'num-col';
-        subExpTd.textContent = formatMoney(dayExpense);
+            subRow.append(subIncTd, subExpTd);
+            reportTableBody.appendChild(subRow);
+        }
+    });
 
-        subRow.append(subIncTd, subExpTd);
-        reportTableBody.appendChild(subRow);
+    renderPaginationBar(reportPagination, {
+        currentPage: currentReportPage,
+        totalPages,
+        totalItems,
+        onPageChange: (nextPage) => {
+            currentReportPage = nextPage;
+            renderReportTable();
+        }
     });
 
     // Grand totals row
@@ -253,6 +281,7 @@ navReportBtn?.addEventListener('click', () => {
 reportPeriodTabs?.querySelectorAll('.period-tab').forEach((tab) => {
     tab.addEventListener('click', () => {
         currentReportPeriod = tab.dataset.period || 'all';
+        currentReportPage = 1;
         reportPeriodTabs.querySelectorAll('.period-tab').forEach((btn) => {
             const isActive = btn === tab;
             btn.classList.toggle('is-active', isActive);
@@ -264,6 +293,7 @@ reportPeriodTabs?.querySelectorAll('.period-tab').forEach((tab) => {
 
 searchInput?.addEventListener('input', () => {
     if (!reportView.hidden && !reportCard.hidden) {
+        currentReportPage = 1;
         renderReportTable();
     }
 });

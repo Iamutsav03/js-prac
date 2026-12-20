@@ -1,3 +1,5 @@
+import { renderPaginationBar } from './pagination.js';
+
 const API_BASE_URL = 'http://localhost:3000';
 
 const navIncomeBtn = document.querySelector('#navIncomeBtn');
@@ -13,6 +15,7 @@ const openAddIncomeBtn = document.querySelector('#openAddIncomeBtn');
 const addIncomeForm = document.querySelector('#addIncomeForm');
 const cancelIncomeBtn = document.querySelector('#cancelIncomeBtn');
 const incomeList = document.querySelector('#incomeList');
+const incomePagination = document.querySelector('#incomePagination');
 const searchInput = document.querySelector('#searchInput');
 
 const incomeAmountInput = document.querySelector('#incomeAmount');
@@ -23,6 +26,8 @@ const customIncomeSourceInput = document.querySelector('#customIncomeSource');
 const incomeMessageInput = document.querySelector('#incomeMessage');
 
 let allIncomes = [];
+let currentIncomePage = 1;
+const INCOMES_PER_PAGE = 5;
 
 function setDefaultIncomeDate() {
     if (incomeDateInput && !incomeDateInput.value) {
@@ -124,17 +129,31 @@ async function fetchIncomes() {
     if (!token) {
         allIncomes = [];
         renderEmptyIncome('Please log in to view and add your income.');
+        renderPaginationBar(incomePagination, { currentPage: 1, totalPages: 1, totalItems: 0 });
         return;
     }
 
     try {
         const response = await axios.get(`${API_BASE_URL}/income`, {
+            params: { page: currentIncomePage, limit: INCOMES_PER_PAGE },
             headers: { Authorization: `Bearer ${token}` }
         });
-        allIncomes = Array.isArray(response.data?.Data) ? response.data.Data : [];
+
+        const payload = response.data?.Data;
+        allIncomes = Array.isArray(payload?.items) ? payload.items : [];
+        const pagination = payload?.pagination || { currentPage: 1, totalPages: 1, totalItems: 0 };
+
         renderIncomes(allIncomes);
+        renderPaginationBar(incomePagination, {
+            ...pagination,
+            onPageChange: (nextPage) => {
+                currentIncomePage = nextPage;
+                fetchIncomes();
+            }
+        });
     } catch (error) {
         renderEmptyIncome(error.response?.data?.Message || 'Could not load income.');
+        renderPaginationBar(incomePagination, { currentPage: 1, totalPages: 1, totalItems: 0 });
     }
 }
 
@@ -146,8 +165,10 @@ async function handleDeleteIncome(id) {
         await axios.delete(`${API_BASE_URL}/income/${id}`, {
             headers: { Authorization: `Bearer ${token}` }
         });
-        allIncomes = allIncomes.filter((item) => item.id !== id);
-        renderIncomes(allIncomes);
+        if (allIncomes.length === 1 && currentIncomePage > 1) {
+            currentIncomePage -= 1;
+        }
+        await fetchIncomes();
     } catch (error) {
         alert(error.response?.data?.Message || 'Error deleting income');
     }
@@ -228,6 +249,7 @@ addIncomeForm?.addEventListener('submit', async (e) => {
         addIncomeForm.reset();
         toggleOtherSource();
         addIncomeForm.hidden = true;
+        currentIncomePage = 1;
         await fetchIncomes();
     } catch (error) {
         alert(error.response?.data?.Message || 'Error adding income');
@@ -250,7 +272,9 @@ window.addEventListener('auth:login', () => {
 
 window.addEventListener('auth:logout', () => {
     allIncomes = [];
+    currentIncomePage = 1;
     addIncomeForm.hidden = true;
+    renderPaginationBar(incomePagination, { currentPage: 1, totalPages: 1, totalItems: 0 });
     if (!incomeView.hidden) {
         renderEmptyIncome('Please log in to view and add your income.');
     }
