@@ -1,6 +1,11 @@
-import { renderPaginationBar } from './pagination.js';
+import {
+    renderPaginationBar,
+    getStoredPageSize,
+    setStoredPageSize
+} from './pagination.js';
 
 const API_BASE_URL = 'http://localhost:3000';
+const INCOMES_PAGE_SIZE_KEY = 'incomesPerPage';
 
 const navIncomeBtn = document.querySelector('#navIncomeBtn');
 const navExpensesBtn = document.querySelector('#navExpensesBtn');
@@ -27,7 +32,7 @@ const incomeMessageInput = document.querySelector('#incomeMessage');
 
 let allIncomes = [];
 let currentIncomePage = 1;
-const INCOMES_PER_PAGE = 5;
+let incomesPerPage = getStoredPageSize(INCOMES_PAGE_SIZE_KEY, 5);
 
 function setDefaultIncomeDate() {
     if (incomeDateInput && !incomeDateInput.value) {
@@ -135,19 +140,31 @@ async function fetchIncomes() {
 
     try {
         const response = await axios.get(`${API_BASE_URL}/income`, {
-            params: { page: currentIncomePage, limit: INCOMES_PER_PAGE },
+            params: { page: currentIncomePage, limit: incomesPerPage },
             headers: { Authorization: `Bearer ${token}` }
         });
 
         const payload = response.data?.Data;
         allIncomes = Array.isArray(payload?.items) ? payload.items : [];
-        const pagination = payload?.pagination || { currentPage: 1, totalPages: 1, totalItems: 0 };
+        const pagination = payload?.pagination || {
+            currentPage: 1,
+            totalPages: 1,
+            totalItems: 0,
+            limit: incomesPerPage
+        };
 
         renderIncomes(allIncomes);
         renderPaginationBar(incomePagination, {
             ...pagination,
+            limit: incomesPerPage,
             onPageChange: (nextPage) => {
                 currentIncomePage = nextPage;
+                fetchIncomes();
+            },
+            onLimitChange: (nextLimit) => {
+                incomesPerPage = nextLimit;
+                setStoredPageSize(INCOMES_PAGE_SIZE_KEY, nextLimit);
+                currentIncomePage = 1;
                 fetchIncomes();
             }
         });

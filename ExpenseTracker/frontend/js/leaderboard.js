@@ -11,7 +11,7 @@ const reportView = document.querySelector('#reportView');
 const leaderboardLocked = document.querySelector('#leaderboardLocked');
 const leaderboardCard = document.querySelector('#leaderboardCard');
 const leaderboardList = document.querySelector('#leaderboardList');
-const periodTabs = document.querySelectorAll('.period-tab');
+const periodTabs = leaderboardView?.querySelectorAll('.period-tab') || [];
 const searchInput = document.querySelector('#searchInput');
 
 let currentPeriod = 'day';
@@ -107,6 +107,15 @@ async function loadLeaderboard() {
     }
 }
 
+function setActiveLeaderboardTab(period) {
+    currentPeriod = period;
+    periodTabs.forEach((btn) => {
+        const isActive = btn.dataset.period === period;
+        btn.classList.toggle('is-active', isActive);
+        btn.setAttribute('aria-selected', String(isActive));
+    });
+}
+
 navLeaderboardBtn?.addEventListener('click', () => {
     navLeaderboardBtn.classList.add('is-active');
     navExpensesBtn?.classList.remove('is-active');
@@ -116,19 +125,13 @@ navLeaderboardBtn?.addEventListener('click', () => {
     if (expensesView) expensesView.hidden = true;
     if (incomeView) incomeView.hidden = true;
     if (reportView) reportView.hidden = true;
+    setActiveLeaderboardTab('day');
     loadLeaderboard();
 });
 
 periodTabs.forEach((tab) => {
     tab.addEventListener('click', () => {
-        currentPeriod = tab.dataset.period || 'day';
-
-        periodTabs.forEach((btn) => {
-            const isActive = btn === tab;
-            btn.classList.toggle('is-active', isActive);
-            btn.setAttribute('aria-selected', String(isActive));
-        });
-
+        setActiveLeaderboardTab(tab.dataset.period || 'day');
         loadLeaderboard();
     });
 });

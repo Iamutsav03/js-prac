@@ -1,6 +1,11 @@
-import { renderPaginationBar } from './pagination.js';
+import {
+    renderPaginationBar,
+    getStoredPageSize,
+    setStoredPageSize
+} from './pagination.js';
 
 const API_BASE_URL = 'http://localhost:3000';
+const EXPENSES_PAGE_SIZE_KEY = 'expensesPerPage';
 
 const navExpensesBtn = document.querySelector('#navExpensesBtn');
 const navIncomeBtn = document.querySelector('#navIncomeBtn');
@@ -30,7 +35,7 @@ const suggestCategoryBtn = document.querySelector('#suggestCategoryBtn');
 
 let allExpenses = [];
 let currentPage = 1;
-const EXPENSES_PER_PAGE = 5;
+let expensesPerPage = getStoredPageSize(EXPENSES_PAGE_SIZE_KEY, 5);
 
 function setDefaultDate() {
     if (expenseDateInput && !expenseDateInput.value) {
@@ -142,19 +147,31 @@ async function fetchExpenses() {
 
     try {
         const response = await axios.get(`${API_BASE_URL}/expense`, {
-            params: { page: currentPage, limit: EXPENSES_PER_PAGE },
+            params: { page: currentPage, limit: expensesPerPage },
             headers: { Authorization: `Bearer ${token}` }
         });
 
         const payload = response.data?.Data;
         allExpenses = Array.isArray(payload?.items) ? payload.items : [];
-        const pagination = payload?.pagination || { currentPage: 1, totalPages: 1, totalItems: 0 };
+        const pagination = payload?.pagination || {
+            currentPage: 1,
+            totalPages: 1,
+            totalItems: 0,
+            limit: expensesPerPage
+        };
 
         renderExpenses(allExpenses);
         renderPaginationBar(expensePagination, {
             ...pagination,
+            limit: expensesPerPage,
             onPageChange: (nextPage) => {
                 currentPage = nextPage;
+                fetchExpenses();
+            },
+            onLimitChange: (nextLimit) => {
+                expensesPerPage = nextLimit;
+                setStoredPageSize(EXPENSES_PAGE_SIZE_KEY, nextLimit);
+                currentPage = 1;
                 fetchExpenses();
             }
         });

@@ -1,6 +1,11 @@
-import { renderPaginationBar } from './pagination.js';
+import {
+    renderPaginationBar,
+    getStoredPageSize,
+    setStoredPageSize
+} from './pagination.js';
 
 const API_BASE_URL = 'http://localhost:3000';
+const REPORT_PAGE_SIZE_KEY = 'reportRowsPerPage';
 
 const navReportBtn = document.querySelector('#navReportBtn');
 const navExpensesBtn = document.querySelector('#navExpensesBtn');
@@ -22,7 +27,7 @@ const searchInput = document.querySelector('#searchInput');
 
 let currentReportPeriod = 'all';
 let currentReportPage = 1;
-const REPORT_ROWS_PER_PAGE = 10;
+let reportRowsPerPage = getStoredPageSize(REPORT_PAGE_SIZE_KEY, 10);
 let reportExpenses = [];
 let reportIncomes = [];
 
@@ -116,12 +121,12 @@ function renderReportTable() {
     });
 
     const totalItems = entries.length;
-    const totalPages = Math.max(1, Math.ceil(totalItems / REPORT_ROWS_PER_PAGE));
+    const totalPages = Math.max(1, Math.ceil(totalItems / reportRowsPerPage));
     if (currentReportPage > totalPages) {
         currentReportPage = totalPages;
     }
-    const startIndex = (currentReportPage - 1) * REPORT_ROWS_PER_PAGE;
-    const pageEntries = entries.slice(startIndex, startIndex + REPORT_ROWS_PER_PAGE);
+    const startIndex = (currentReportPage - 1) * reportRowsPerPage;
+    const pageEntries = entries.slice(startIndex, startIndex + reportRowsPerPage);
 
     const groupedByDate = new Map();
     pageEntries.forEach((entry) => {
@@ -189,8 +194,15 @@ function renderReportTable() {
         currentPage: currentReportPage,
         totalPages,
         totalItems,
+        limit: reportRowsPerPage,
         onPageChange: (nextPage) => {
             currentReportPage = nextPage;
+            renderReportTable();
+        },
+        onLimitChange: (nextLimit) => {
+            reportRowsPerPage = nextLimit;
+            setStoredPageSize(REPORT_PAGE_SIZE_KEY, nextLimit);
+            currentReportPage = 1;
             renderReportTable();
         }
     });
@@ -264,6 +276,16 @@ async function loadReport() {
     }
 }
 
+function setActiveReportTab(period) {
+    currentReportPeriod = period;
+    currentReportPage = 1;
+    reportPeriodTabs?.querySelectorAll('.period-tab').forEach((btn) => {
+        const isActive = btn.dataset.period === period;
+        btn.classList.toggle('is-active', isActive);
+        btn.setAttribute('aria-selected', String(isActive));
+    });
+}
+
 navReportBtn?.addEventListener('click', () => {
     navReportBtn.classList.add('is-active');
     navExpensesBtn?.classList.remove('is-active');
@@ -275,18 +297,13 @@ navReportBtn?.addEventListener('click', () => {
     if (incomeView) incomeView.hidden = true;
     if (leaderboardView) leaderboardView.hidden = true;
 
+    setActiveReportTab('all');
     loadReport();
 });
 
 reportPeriodTabs?.querySelectorAll('.period-tab').forEach((tab) => {
     tab.addEventListener('click', () => {
-        currentReportPeriod = tab.dataset.period || 'all';
-        currentReportPage = 1;
-        reportPeriodTabs.querySelectorAll('.period-tab').forEach((btn) => {
-            const isActive = btn === tab;
-            btn.classList.toggle('is-active', isActive);
-            btn.setAttribute('aria-selected', String(isActive));
-        });
+        setActiveReportTab(tab.dataset.period || 'all');
         loadReport();
     });
 });

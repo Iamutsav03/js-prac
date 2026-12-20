@@ -60,7 +60,7 @@ const getIncomes = async (req, res) => {
         const hasPagination = req.query.page !== undefined || req.query.limit !== undefined;
         if (hasPagination) {
             const page = Math.max(1, parseInt(req.query.page, 10) || 1);
-            const limit = Math.min(50, Math.max(1, parseInt(req.query.limit, 10) || 5));
+            const limit = Math.min(100, Math.max(1, parseInt(req.query.limit, 10) || 5));
             const offset = (page - 1) * limit;
 
             const { count, rows } = await Income.findAndCountAll({
