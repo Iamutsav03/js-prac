@@ -13,7 +13,7 @@
     <div class="app-layout">
         <aside class="sidebar" aria-label="Sidebar">
             <a class="brand" href="#">
-                <span class="brand-mark" aria-hidden="true">$</span>
+                <span class="brand-mark" aria-hidden="true">₹</span>
                 <span>ExpenseBook</span>
             </a>
             <nav class="sidebar-nav" aria-label="Main navigation">
@@ -23,6 +23,23 @@
                         <line x1="2" y1="10" x2="22" y2="10"></line>
                     </svg>
                     <span>Expenses</span>
+                </button>
+                <button type="button" class="sidebar-link" id="navIncomeBtn">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <line x1="12" y1="19" x2="12" y2="5"></line>
+                        <polyline points="5 12 12 5 19 12"></polyline>
+                    </svg>
+                    <span>Income</span>
+                </button>
+                <button type="button" class="sidebar-link" id="navReportBtn">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                        <polyline points="14 2 14 8 20 8"></polyline>
+                        <line x1="8" y1="13" x2="16" y2="13"></line>
+                        <line x1="8" y1="17" x2="16" y2="17"></line>
+                    </svg>
+                    <span>Report</span>
+                    <span class="sidebar-pro-tag">PRO</span>
                 </button>
                 <button type="button" class="sidebar-link" id="navLeaderboardBtn">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
@@ -157,6 +174,110 @@
                     </form>
 
                     <div class="expenses-list" id="expensesList"></div>
+                </section>
+
+                <section class="expenses-view" id="incomeView" hidden>
+                    <div class="expenses-header">
+                        <div>
+                            <h2>Income</h2>
+                            <p>Record and track your income sources</p>
+                        </div>
+                        <button type="button" class="button button-primary" id="openAddIncomeBtn">+ Add Income</button>
+                    </div>
+
+                    <form class="expense-form-card" id="addIncomeForm" hidden>
+                        <div class="expense-form-header">
+                            <h3>Add New Income</h3>
+                            <button type="button" class="button button-quiet" id="cancelIncomeBtn">Cancel</button>
+                        </div>
+
+                        <div class="expense-form-grid">
+                            <div class="form-field">
+                                <label for="incomeAmount">Amount</label>
+                                <input type="number" id="incomeAmount" name="amount" min="1" step="0.01"
+                                    placeholder="0.00" required>
+                            </div>
+
+                            <div class="form-field">
+                                <label for="incomeDate">Date</label>
+                                <input type="date" id="incomeDate" name="incomeDate" required>
+                            </div>
+
+                            <div class="form-field">
+                                <label for="incomeSource">Source</label>
+                                <select id="incomeSource" name="source">
+                                    <option value="Salary">Salary</option>
+                                    <option value="Freelance">Freelance</option>
+                                    <option value="Business">Business</option>
+                                    <option value="Investment">Investment</option>
+                                    <option value="Gift">Gift</option>
+                                    <option value="Other">Other</option>
+                                </select>
+                            </div>
+
+                            <div class="form-field" id="customIncomeSourceGroup" hidden>
+                                <label for="customIncomeSource">Specify Source</label>
+                                <input type="text" id="customIncomeSource" name="customIncomeSource"
+                                    placeholder="Enter custom source">
+                            </div>
+
+                            <div class="form-field form-field-full">
+                                <label for="incomeMessage">Note (Optional)</label>
+                                <input type="text" id="incomeMessage" name="message"
+                                    placeholder="Add a note about this income">
+                            </div>
+                        </div>
+
+                        <div class="expense-form-actions">
+                            <button type="submit" class="button button-primary">Save Income</button>
+                        </div>
+                    </form>
+
+                    <div class="expenses-list" id="incomeList"></div>
+                </section>
+
+                <section class="report-view" id="reportView" hidden>
+                    <div class="expenses-header">
+                        <div>
+                            <h2>Report</h2>
+                            <p>Combined income and expense statement</p>
+                        </div>
+
+                        <div class="period-tabs" id="reportPeriodTabs" role="tablist" aria-label="Report period">
+                            <button type="button" class="period-tab is-active" data-period="all"
+                                aria-selected="true">All</button>
+                            <button type="button" class="period-tab" data-period="day"
+                                aria-selected="false">Daily</button>
+                            <button type="button" class="period-tab" data-period="week"
+                                aria-selected="false">Weekly</button>
+                            <button type="button" class="period-tab" data-period="month"
+                                aria-selected="false">Monthly</button>
+                        </div>
+                    </div>
+
+                    <div class="leaderboard-locked" id="reportLocked" hidden>
+                        <span class="premium-badge">★ Premium Feature</span>
+                        <h3>Unlock Financial Reports</h3>
+                        <p>Upgrade to Premium to view combined daily, weekly, and monthly income &amp; expense reports.</p>
+                    </div>
+
+                    <div class="report-card" id="reportCard">
+                        <div class="report-table-wrap">
+                            <table class="report-table">
+                                <thead>
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Description</th>
+                                        <th>Category</th>
+                                        <th class="num-col">Income</th>
+                                        <th class="num-col">Expense</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="reportTableBody"></tbody>
+                                <tfoot id="reportTableFoot"></tfoot>
+                            </table>
+                        </div>
+                    </div>
                 </section>
 
                 <section class="leaderboard-view" id="leaderboardView" hidden>

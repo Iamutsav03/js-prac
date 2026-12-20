@@ -1,8 +1,9 @@
+const { Op } = require('sequelize');
 const db = require('../config/db');
 const Expense = require('../models/expense.model');
 const sendResponse = require('../utils/sendResponse');
 const errorHandler = require('../utils/errorHandler');
-const { getDateKey, adjustAggregates } = require('../services/expenseAggregationService');
+const { getDateKey, getPeriodDateRange, adjustAggregates } = require('../services/expenseAggregationService');
 const { suggestExpenseCategory } = require('../services/geminiService');
 
 const addExpense = async (req, res) => {
@@ -51,8 +52,20 @@ const addExpense = async (req, res) => {
 const getExpenses = async (req, res) => {
     try {
         const userId = req.user?.id;
+        const period = (req.query.period || 'all').toLowerCase();
+        const where = { userId };
+
+        if (period !== 'all') {
+            const range = getPeriodDateRange(period);
+            if (!range) {
+                return sendResponse(res, 400, 'Invalid period. Use all, day, week, or month.');
+            }
+
+            where.expenseDate = { [Op.between]: [range.startDate, range.endDate] };
+        }
+
         const expenses = await Expense.findAll({
-            where: { userId },
+            where,
             order: [['expenseDate', 'DESC'], ['createdAt', 'DESC']]
         });
 

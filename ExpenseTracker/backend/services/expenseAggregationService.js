@@ -109,9 +109,37 @@ async function adjustAggregates({ userId, expenseDate, delta, transaction }) {
     );
 }
 
+// Returns { startDate, endDate } for 'day' (today), 'week' (calendar Mon-Sun), or 'month' (calendar month)
+function getPeriodDateRange(period) {
+    const now = new Date();
+
+    if (period === 'day') {
+        const startDate = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0);
+        const endDate = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59, 999);
+        return { startDate, endDate };
+    }
+
+    if (period === 'week') {
+        const dayOfWeek = now.getDay();
+        const daysSinceMonday = dayOfWeek === 0 ? 6 : dayOfWeek - 1;
+        const startDate = new Date(now.getFullYear(), now.getMonth(), now.getDate() - daysSinceMonday, 0, 0, 0, 0);
+        const endDate = new Date(startDate.getFullYear(), startDate.getMonth(), startDate.getDate() + 6, 23, 59, 59, 999);
+        return { startDate, endDate };
+    }
+
+    if (period === 'month') {
+        const startDate = new Date(now.getFullYear(), now.getMonth(), 1, 0, 0, 0, 0);
+        const endDate = new Date(now.getFullYear(), now.getMonth() + 1, 0, 23, 59, 59, 999);
+        return { startDate, endDate };
+    }
+
+    return null;
+}
+
 module.exports = {
     getDateKey,
     getWeekKey,
     getMonthKey,
+    getPeriodDateRange,
     adjustAggregates
 };

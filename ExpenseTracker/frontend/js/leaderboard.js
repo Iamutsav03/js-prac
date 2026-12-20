@@ -2,8 +2,12 @@ const API_BASE_URL = 'http://localhost:3000';
 
 const navLeaderboardBtn = document.querySelector('#navLeaderboardBtn');
 const navExpensesBtn = document.querySelector('#navExpensesBtn');
+const navIncomeBtn = document.querySelector('#navIncomeBtn');
+const navReportBtn = document.querySelector('#navReportBtn');
 const leaderboardView = document.querySelector('#leaderboardView');
 const expensesView = document.querySelector('#expensesView');
+const incomeView = document.querySelector('#incomeView');
+const reportView = document.querySelector('#reportView');
 const leaderboardLocked = document.querySelector('#leaderboardLocked');
 const leaderboardCard = document.querySelector('#leaderboardCard');
 const leaderboardList = document.querySelector('#leaderboardList');
@@ -66,7 +70,7 @@ function renderLeaderboard(rows) {
 
         const amount = document.createElement('strong');
         amount.className = 'leaderboard-amount';
-        amount.textContent = `$${Number(row.totalExpense || 0).toFixed(2)}`;
+        amount.textContent = `₹${Number(row.totalExpense || 0).toFixed(2)}`;
 
         item.append(rank, name, amount);
         leaderboardList.appendChild(item);
@@ -106,8 +110,12 @@ async function loadLeaderboard() {
 navLeaderboardBtn?.addEventListener('click', () => {
     navLeaderboardBtn.classList.add('is-active');
     navExpensesBtn?.classList.remove('is-active');
+    navIncomeBtn?.classList.remove('is-active');
+    navReportBtn?.classList.remove('is-active');
     leaderboardView.hidden = false;
     if (expensesView) expensesView.hidden = true;
+    if (incomeView) incomeView.hidden = true;
+    if (reportView) reportView.hidden = true;
     loadLeaderboard();
 });
 

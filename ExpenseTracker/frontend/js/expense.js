@@ -1,8 +1,12 @@
 const API_BASE_URL = 'http://localhost:3000';
 
 const navExpensesBtn = document.querySelector('#navExpensesBtn');
+const navIncomeBtn = document.querySelector('#navIncomeBtn');
+const navReportBtn = document.querySelector('#navReportBtn');
 const navLeaderboardBtn = document.querySelector('#navLeaderboardBtn');
 const expensesView = document.querySelector('#expensesView');
+const incomeView = document.querySelector('#incomeView');
+const reportView = document.querySelector('#reportView');
 const leaderboardView = document.querySelector('#leaderboardView');
 const openAddExpenseBtn = document.querySelector('#openAddExpenseBtn');
 const addExpenseForm = document.querySelector('#addExpenseForm');
@@ -108,7 +112,7 @@ function renderExpenses(items) {
 
         const amountEl = document.createElement('strong');
         amountEl.className = 'expense-amount';
-        amountEl.textContent = `$${Number(item.expense).toFixed(2)}`;
+        amountEl.textContent = `₹${Number(item.expense).toFixed(2)}`;
 
         const deleteBtn = document.createElement('button');
         deleteBtn.type = 'button';
@@ -159,8 +163,12 @@ async function handleDeleteExpense(id) {
 
 navExpensesBtn?.addEventListener('click', () => {
     navExpensesBtn.classList.add('is-active');
+    navIncomeBtn?.classList.remove('is-active');
+    navReportBtn?.classList.remove('is-active');
     navLeaderboardBtn?.classList.remove('is-active');
     expensesView.hidden = false;
+    if (incomeView) incomeView.hidden = true;
+    if (reportView) reportView.hidden = true;
     if (leaderboardView) leaderboardView.hidden = true;
     fetchExpenses();
 });

@@ -10,6 +10,7 @@ const expenseRoutes = require("./routers/expense.route");
 const paymentRoutes = require("./routers/payment.route");
 const premiumRoutes = require("./routers/premium.route");
 const passwordRoutes = require("./routers/password.route");
+const incomeRoutes = require("./routers/income.route");
 
 app.use(cors());
 app.use(express.json());
@@ -20,6 +21,7 @@ app.use('/expense', expenseRoutes);
 app.use('/payment', paymentRoutes);
 app.use('/premium', premiumRoutes);
 app.use('/password', passwordRoutes);
+app.use('/income', incomeRoutes);
 
 const startServer = async () => {
     try {

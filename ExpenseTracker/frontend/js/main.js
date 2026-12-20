@@ -1,5 +1,7 @@
 import './auth.js';
 import './expense.js';
+import './income.js';
+import './report.js';
 import './payment.js';
 import './leaderboard.js';
 
