@@ -1,7 +1,12 @@
 const { Cashfree, CFEnvironment } = require('cashfree-pg');
 
+const cashfreeEnvironment =
+    process.env.CASHFREE_ENV === 'PRODUCTION'
+        ? CFEnvironment.PRODUCTION
+        : CFEnvironment.SANDBOX;
+
 const cashfree = new Cashfree(
-    CFEnvironment.SANDBOX,
+    cashfreeEnvironment,
     process.env.CASHFREE_APP_ID,
     process.env.CASHFREE_SECRET_KEY
 );
@@ -19,7 +24,7 @@ const createOrder = async ({ orderId, orderAmount, customerId, customerPhone, cu
             customer_email: customerEmail
         },
         order_meta: {
-            return_url: 'http://localhost:5500/frontend/index.html?order_id={order_id}'
+            return_url: `${process.env.FRONTEND_URL || 'http://localhost:5500/frontend/index.html'}?order_id={order_id}`
         },
         order_expiry_time: expiryDate
     };

@@ -4,7 +4,7 @@ import {
     setStoredPageSize
 } from './pagination.js';
 
-const API_BASE_URL = 'http://localhost:3000';
+import { API_BASE_URL } from './config.js';
 const REPORT_PAGE_SIZE_KEY = 'reportRowsPerPage';
 
 const navReportBtn = document.querySelector('#navReportBtn');

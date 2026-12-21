@@ -4,7 +4,7 @@ import {
     setStoredPageSize
 } from './pagination.js';
 
-const API_BASE_URL = 'http://localhost:3000';
+import { API_BASE_URL } from './config.js';
 const INCOMES_PAGE_SIZE_KEY = 'incomesPerPage';
 
 const navIncomeBtn = document.querySelector('#navIncomeBtn');

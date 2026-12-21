@@ -1,7 +1,7 @@
-const API_BASE_URL = 'http://localhost:3000';
+import { API_BASE_URL, CASHFREE_MODE } from './config.js';
 
 const buyPremiumBtn = document.querySelector('#buyPremiumBtn');
-const cashfree = typeof Cashfree === 'function' ? Cashfree({ mode: 'sandbox' }) : null;
+const cashfree = typeof Cashfree === 'function' ? Cashfree({ mode: CASHFREE_MODE }) : null;
 
 buyPremiumBtn?.addEventListener('click', async () => {
     const token = localStorage.getItem('token');

@@ -29,8 +29,8 @@ const forgotPassword = async (req, res) => {
 
         await transaction.commit();
 
-        const port = process.env.PORT || 3000;
-        const resetLink = `http://localhost:${port}/password/resetpassword/${resetRequest.id}`;
+        const baseUrl = process.env.BACKEND_URL || `http://localhost:${process.env.PORT || 3000}`;
+        const resetLink = `${baseUrl}/password/resetpassword/${resetRequest.id}`;
 
         await sendPasswordResetEmail({
             toEmail: user.email,

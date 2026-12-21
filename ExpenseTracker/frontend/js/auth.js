@@ -1,4 +1,4 @@
-const API_BASE_URL = 'http://localhost:3000';
+import { API_BASE_URL } from './config.js';
 
 const loginForm = document.querySelector('#login');
 const methodTabs = document.querySelectorAll('.method-tab');

@@ -1,7 +1,8 @@
 require("dotenv").config();
 const express = require("express");
-const app = express();
 const cors = require("cors");
+const morgan = require("morgan");
+const app = express();
 const db = require("./config/db");
 require("./models/association");
 
@@ -12,7 +13,8 @@ const premiumRoutes = require("./routers/premium.route");
 const passwordRoutes = require("./routers/password.route");
 const incomeRoutes = require("./routers/income.route");
 
-app.use(cors());
+app.use(cors({ origin: process.env.CORS_ORIGIN || "*" }));
+app.use(morgan(process.env.NODE_ENV === "production" ? "combined" : "dev"));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
