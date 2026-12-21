@@ -786,6 +786,70 @@ body {
     transform: none;
 }
 
+.report-download-banner {
+    padding: 14px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    border: 1px solid #dce5d8;
+    border-radius: 12px;
+    background: #edf4eb;
+    color: var(--green-dark);
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.report-history-card {
+    padding: 18px 20px;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: #fff;
+}
+
+.report-history-card h3 {
+    margin: 0 0 12px;
+    font-size: 15px;
+    color: var(--ink);
+}
+
+.report-history-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.report-history-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 12px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: #fcfdfb;
+    font-size: 13px;
+}
+
+.report-history-link {
+    color: var(--green-dark);
+    font-weight: 650;
+    text-decoration: none;
+}
+
+.report-history-link:hover {
+    text-decoration: underline;
+}
+
+.report-history-meta {
+    color: var(--muted);
+    font-size: 12px;
+}
+
 .auth-modal {
     position: fixed;
     inset: 0;

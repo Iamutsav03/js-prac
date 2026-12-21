@@ -18,6 +18,11 @@ const incomeView = document.querySelector('#incomeView');
 const leaderboardView = document.querySelector('#leaderboardView');
 
 const reportPeriodTabs = document.querySelector('#reportPeriodTabs');
+const downloadReportBtn = document.querySelector('#downloadReportBtn');
+const reportDownloadBanner = document.querySelector('#reportDownloadBanner');
+const reportDownloadLink = document.querySelector('#reportDownloadLink');
+const reportHistoryCard = document.querySelector('#reportHistoryCard');
+const reportHistoryList = document.querySelector('#reportHistoryList');
 const reportLocked = document.querySelector('#reportLocked');
 const reportCard = document.querySelector('#reportCard');
 const reportTableBody = document.querySelector('#reportTableBody');
@@ -65,9 +70,88 @@ function showLockedReport() {
     reportLocked.hidden = false;
     reportCard.hidden = true;
     if (reportPeriodTabs) reportPeriodTabs.hidden = true;
+    if (downloadReportBtn) downloadReportBtn.hidden = true;
+    if (reportDownloadBanner) reportDownloadBanner.hidden = true;
+    if (reportHistoryCard) reportHistoryCard.hidden = true;
     renderPaginationBar(reportPagination, { currentPage: 1, totalPages: 1, totalItems: 0 });
     reportTableBody.replaceChildren();
     reportTableFoot.replaceChildren();
+}
+
+function renderReportHistory(items) {
+    if (!reportHistoryCard || !reportHistoryList) return;
+
+    if (!items.length) {
+        reportHistoryCard.hidden = true;
+        reportHistoryList.replaceChildren();
+        return;
+    }
+
+    reportHistoryCard.hidden = false;
+    reportHistoryList.replaceChildren();
+
+    items.forEach((item) => {
+        const li = document.createElement('li');
+        li.className = 'report-history-item';
+
+        const link = document.createElement('a');
+        link.className = 'report-history-link';
+        link.href = item.fileUrl;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        link.textContent = item.fileName || 'Download Report';
+
+        const meta = document.createElement('span');
+        meta.className = 'report-history-meta';
+        meta.textContent = `${(item.period || 'all').toUpperCase()} • ${formatDisplayDate(formatDateKey(item.createdAt))}`;
+
+        li.append(link, meta);
+        reportHistoryList.appendChild(li);
+    });
+}
+
+async function fetchReportHistory() {
+    const token = localStorage.getItem('token');
+    if (!token) return;
+
+    try {
+        const response = await axios.get(`${API_BASE_URL}/premium/report-history`, {
+            headers: { Authorization: `Bearer ${token}` }
+        });
+        const items = Array.isArray(response.data?.Data) ? response.data.Data : [];
+        renderReportHistory(items);
+    } catch {
+        // Ignore history fetch errors so report table still works
+    }
+}
+
+async function downloadReportFromS3() {
+    const token = localStorage.getItem('token');
+    if (!token) return;
+
+    const originalText = downloadReportBtn.textContent;
+    downloadReportBtn.disabled = true;
+    downloadReportBtn.textContent = 'Generating...';
+
+    try {
+        const response = await axios.get(`${API_BASE_URL}/premium/download-report`, {
+            params: { period: currentReportPeriod },
+            headers: { Authorization: `Bearer ${token}` }
+        });
+
+        const fileUrl = response.data?.Data?.fileUrl;
+        if (fileUrl && reportDownloadBanner && reportDownloadLink) {
+            reportDownloadLink.href = fileUrl;
+            reportDownloadBanner.hidden = false;
+        }
+
+        await fetchReportHistory();
+    } catch (error) {
+        alert(error.response?.data?.Message || 'Could not generate S3 report');
+    } finally {
+        downloadReportBtn.disabled = false;
+        downloadReportBtn.textContent = originalText;
+    }
 }
 
 function renderReportTable() {
@@ -253,6 +337,7 @@ async function loadReport() {
     reportLocked.hidden = true;
     reportCard.hidden = false;
     if (reportPeriodTabs) reportPeriodTabs.hidden = false;
+    if (downloadReportBtn) downloadReportBtn.hidden = false;
 
     try {
         const [expenseRes, incomeRes] = await Promise.all([
@@ -269,6 +354,7 @@ async function loadReport() {
         reportExpenses = Array.isArray(expenseRes.data?.Data) ? expenseRes.data.Data : [];
         reportIncomes = Array.isArray(incomeRes.data?.Data) ? incomeRes.data.Data : [];
         renderReportTable();
+        fetchReportHistory();
     } catch (error) {
         reportExpenses = [];
         reportIncomes = [];
@@ -307,6 +393,8 @@ reportPeriodTabs?.querySelectorAll('.period-tab').forEach((tab) => {
         loadReport();
     });
 });
+
+downloadReportBtn?.addEventListener('click', downloadReportFromS3);
 
 searchInput?.addEventListener('input', () => {
     if (!reportView.hidden && !reportCard.hidden) {

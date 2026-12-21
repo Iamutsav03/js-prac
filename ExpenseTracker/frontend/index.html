@@ -245,15 +245,19 @@
                             <p>Combined income and expense statement</p>
                         </div>
 
-                        <div class="period-tabs" id="reportPeriodTabs" role="tablist" aria-label="Report period">
-                            <button type="button" class="period-tab is-active" data-period="all"
-                                aria-selected="true">All</button>
-                            <button type="button" class="period-tab" data-period="day"
-                                aria-selected="false">Daily</button>
-                            <button type="button" class="period-tab" data-period="week"
-                                aria-selected="false">Weekly</button>
-                            <button type="button" class="period-tab" data-period="month"
-                                aria-selected="false">Monthly</button>
+                        <div class="header-controls">
+                            <div class="period-tabs" id="reportPeriodTabs" role="tablist" aria-label="Report period">
+                                <button type="button" class="period-tab is-active" data-period="all"
+                                    aria-selected="true">All</button>
+                                <button type="button" class="period-tab" data-period="day"
+                                    aria-selected="false">Daily</button>
+                                <button type="button" class="period-tab" data-period="week"
+                                    aria-selected="false">Weekly</button>
+                                <button type="button" class="period-tab" data-period="month"
+                                    aria-selected="false">Monthly</button>
+                            </div>
+                            <button type="button" class="button button-primary" id="downloadReportBtn" hidden>Download
+                                Report</button>
                         </div>
                     </div>
 
@@ -261,6 +265,12 @@
                         <span class="premium-badge">★ Premium Feature</span>
                         <h3>Unlock Financial Reports</h3>
                         <p>Upgrade to Premium to view combined daily, weekly, and monthly income &amp; expense reports.</p>
+                    </div>
+
+                    <div class="report-download-banner" id="reportDownloadBanner" hidden>
+                        <span>Your report is ready on S3:</span>
+                        <a class="button button-primary" id="reportDownloadLink" href="#" target="_blank"
+                            rel="noopener noreferrer">Open / Download</a>
                     </div>
 
                     <div class="report-card" id="reportCard">
@@ -280,6 +290,11 @@
                             </table>
                         </div>
                         <div class="pagination-bar pagination-bar-inside" id="reportPagination" hidden></div>
+                    </div>
+
+                    <div class="report-history-card" id="reportHistoryCard" hidden>
+                        <h3>Previous Downloads</h3>
+                        <ul class="report-history-list" id="reportHistoryList"></ul>
                     </div>
                 </section>
 
